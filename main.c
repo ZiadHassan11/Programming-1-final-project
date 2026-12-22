@@ -9,6 +9,5 @@ int main(){
     dropPiece(board, 4, 'O');
     dropPiece(board, 4, 'X');
     printBoard(board);
-
     return 0;
 }
