@@ -15,7 +15,7 @@ void initializeBoard(char board[6][7]){
 }
 void printBoard(char board[6][7]){
     printf("\n\n\n\n");
-    printf("\t\t\t  1   2   3   4   5   6   7\n");
+    printf("\t\t\t  1   2   3   4   5   6   8\n");
     printf(RED "\t\t\t+---+---+---+---+---+---+---+\n");
     for(int i=0; i<6; i++){
         printf("\t\t\t");
