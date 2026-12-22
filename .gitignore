@@ -1,0 +1,5 @@
+connect4
+game_*.txt
+players.txt
+saves.txt
+match_history.txt
