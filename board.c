@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <math.h>
+#include <string.h>
+#include <ctype.h>
+#include <stdlib.h>
+#define RED    "\033[31m"
+#define BLUE   "\033[34m"
+#define RESET  "\033[0m"
+void initializeBoard(char board[6][7]){
+    for(int i=0; i<6; i++){
+        for(int j=0; j<7; j++){
+            board[i][j]=' ';
+        }
+    }
+}
+void printBoard(char board[6][7]){
+    printf("\n\n\n\n");
+    printf("\t\t\t  1   2   3   4   5   6   7\n");
+    printf(RED "\t\t\t+---+---+---+---+---+---+---+\n");
+    for(int i=0; i<6; i++){
+        printf("\t\t\t");
+        for(int j=0; j<7; j++){  
+            printf(RED "|" RESET " %c ",board[i][j]);
+        }
+        printf(RED "|\n");
+        printf("\t\t\t+---+---+---+---+---+---+---+\n" RESET);
+    }
+}
+int dropPiece(char board[6][7], int column, char piece){
+    if(column<1 || column>7) return 0;
+    int col = column-1;
+    for(int i=5; i>=0; i--){
+        if( board[i][col] == ' '){
+        board[i][col] = piece;
+        return 1;
+        }
+    }
+    return 0;
+}
+int readLine(char *buffer, int size){
+    if( fgets(buffer,size,stdin) == NULL ) return 0;
+    if( strlen(buffer) > 0 && buffer[strlen(buffer)-1] == '\n' ){
+        buffer[strlen(buffer)-1] = '\0';
+    }else {
+        int c;                          
+        while ((c = getchar()) != '\n' && c != EOF);
+    }
+    return 1;
+}
