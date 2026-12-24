@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "score.h"
+#include "board.h"
 
 int linevalue(int length){
     if(length==4) return 100;
