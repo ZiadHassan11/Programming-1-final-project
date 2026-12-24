@@ -62,3 +62,14 @@ int readLine(char *buffer, int size){
     }
     return 1;
 }
+int isColumnFull(char board[6][7], int column){
+    if(column<1 || column>7) return 1;
+    int col = column-1;
+    return board[0][col] != ' ';
+}
+int isBoardFull(char board[6][7]){
+    for(int j=0; j<7; j++){
+        if(board[0][j] == ' ') return 0;
+    }
+    return 1;
+}
