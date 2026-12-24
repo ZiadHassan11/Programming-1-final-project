@@ -73,3 +73,9 @@ int isBoardFull(char board[6][7]){
     }
     return 1;
 }
+void printHUD(Game *game){
+    printf("\n\n\n\n");
+    printf("\t\t\tPlayer 1: %s %s %s | Age: %d | Score: %d\n", game->players[0].first, game->players[0].middle, game->players[0].last, game->players[0].age, game->players[0].score);
+    printf("\t\t\tPlayer 2: %s %s %s | Age: %d | Score: %d\n", game->players[1].first, game->players[1].middle, game->players[1].last, game->players[1].age, game->players[1].score);
+    printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", game->id, game->vsComputer ? "Yes" : "No", game->turn, game->startTime);
+}
