@@ -79,3 +79,72 @@ void printHUD(const Game *g){
     printf("\t\t\tPlayer 2: %s %s %s | Age: %d | Score: %d\n", g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
 }
+int checkWinner(char board[6][7], char piece){
+    // Check horizontal
+    for(int i=0; i<6; i++){
+        for(int j=0; j<4; j++){
+            if(board[i][j] == piece && board[i][j+1] == piece && board[i][j+2] == piece && board[i][j+3] == piece){
+                return 1;
+            }
+        }
+    }
+    // Check vertical
+    for(int j=0; j<7; j++){
+        for(int i=0; i<3; i++){
+            if(board[i][j] == piece && board[i+1][j] == piece && board[i+2][j] == piece && board[i+3][j] == piece){
+                return 1;
+            }
+        }
+    }
+    // Check diagonal (bottom-left to top-right)
+    for(int i=3; i<6; i++){
+        for(int j=0; j<4; j++){
+            if(board[i][j] == piece && board[i-1][j+1] == piece && board[i-2][j+2] == piece && board[i-3][j+3] == piece){
+                return 1;
+            }
+        }
+    }
+    // Check diagonal (top-left to bottom-right)
+    for(int i=0; i<3; i++){
+        for(int j=0; j<4; j++){
+            if(board[i][j] == piece && board[i+1][j+1] == piece && board[i+2][j+2] == piece && board[i+3][j+3] == piece){
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+void AnnounceWinner(const Game *g, int winner){
+    if(winner == 0){
+        printf("\n\n\t\t\tThe game is a draw!\n");
+    }else{
+        printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
+    }
+}
+void playGame(Game *g){
+    char board[6][7];
+    initializeBoard(board);
+    int currentPlayer = 0;
+    while(1){
+        printBoard(board);
+        printf("\nPlayer %d's turn (%c). Enter column (1-7): ", currentPlayer+1, currentPlayer == 0 ? 'X' : 'O');
+        char input[10];
+        readLine(input, sizeof(input));
+        int column = atoi(input);
+        if(dropPiece(board, column, currentPlayer == 0 ? 'X' : 'O')){
+            if(checkWinner(board, currentPlayer == 0 ? 'X' : 'O')){
+                printBoard(board);
+                AnnounceWinner(g, currentPlayer + 1);
+                break;
+            }
+            if(isBoardFull(board)){
+                printBoard(board);
+                AnnounceWinner(g, 0);
+                break;
+            }
+            currentPlayer = 1 - currentPlayer; // Switch player
+        }else{
+            printf("Invalid move. Try again.\n");
+        }
+    }
+}
