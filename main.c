@@ -3,6 +3,7 @@
 
 
 int main(){
+    enableColors();
     char board[6][7];
     initializeBoard(board);
     dropPiece(board, 4, 'X');

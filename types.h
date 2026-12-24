@@ -18,8 +18,8 @@ typedef struct {
 
 typedef struct {
     int id;
-    int vsComputer;          /* 0 = PvP, 1 = PvC */
-    int turn;                /* 1 or 2 */
+    int vsComputer;         
+    int turn;  
     char board[ROWS][COLS];
     Player players[2];
     char startTime[20];

@@ -1,0 +1,1 @@
+gcc *.c -o connect4.exe && .\connect4.exe

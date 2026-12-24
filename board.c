@@ -7,6 +7,20 @@
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
+#ifdef _WIN32
+#include <windows.h>
+#endif
+void enableColors(void)
+{
+#ifdef _WIN32
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+
+    if (GetConsoleMode(out, &mode))
+        SetConsoleMode(out, mode | 0x0004);
+#endif
+}
+
 void initializeBoard(char board[6][7]){
     for(int i=0; i<6; i++){
         for(int j=0; j<7; j++){
