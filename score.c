@@ -6,78 +6,42 @@
 #include "score.h"
 #include "board.h"
 
-int linevalue(int length){
-    if(length==4) return 100;
-    else if(length==5) return 150;
-    else if(length==6) return 200;
-    else return 0;
+int chainPoints(int length){
+    if(length == 4) return 100;
+    if(length == 5) return 150;
+    if(length >= 6) return 200;
+    return 0;
 }
-int countline(const Game *g, int row, int col, int dRow, int dCol, char piece){
-    int count = 0;
-    for(int i=0; i<4; i++){
-        int r = row + i*dRow;
-        int c = col + i*dCol;
-        if(r>=0 && r<6 && c>=0 && c<7 && g->board[r][c] == piece){
-            count++;
-        }else{
-            break;
-        }
-    }
-    return count;
-}
-int playerScore(const Game *g, char piece){
-    int score = 0;
-    for(int i=0; i<6; i++){
-        for(int j=0; j<7; j++){
-            if(g->board[i][j] == piece){
-                score += linevalue(countline(g, i, j, 0, 1, piece)); // horizontal
-                score += linevalue(countline(g, i, j, 1, 0, piece)); // vertical
-                score += linevalue(countline(g, i, j, 1, 1, piece)); // diagonal down-right
-                score += linevalue(countline(g, i, j, -1, 1, piece)); // diagonal up-right
+int scoreForPiece(char board[6][7], char piece){
+    int dr[4] = {0, 1, 1, -1};
+    int dc[4] = {1, 0, 1,  1};
+    int total = 0;
+    for(int r = 0; r < 6; r++){
+        for(int c = 0; c < 7; c++){
+            if(board[r][c] != piece) continue;
+            for(int d = 0; d < 4; d++){
+                int pr = r - dr[d];
+                int pc = c - dc[d];
+                if(pr >= 0 && pr < 6 && pc >= 0 && pc < 7 && board[pr][pc] == piece){
+                    continue;   /*so we count every chain once*/
+                }
+                int length = 0;
+                int rr = r, rc = c;
+                while(rr >= 0 && rr < 6 && rc >= 0 && rc < 7 && board[rr][rc] == piece){
+                    length++;
+                    rr += dr[d];
+                    rc += dc[d];
+                    /*increase chain length in current direction*/
+                }
+                total += chainPoints(length);
             }
         }
     }
-    return score;
+    return total;
 }
 void updateScores(Game *g){
-    g->players[0].score = playerScore(g, 'X');
-    g->players[1].score = playerScore(g, 'O');
-}
-int undoMove(Game *g){
-    if(g->undoCount > 0){
-        Move lastMove = g->undo[g->undoCount - 1];
-        g->board[lastMove.row][lastMove.col] = ' ';
-        g->redo[g->redoCount++] = lastMove;
-        g->undoCount--;
-        g->turn = lastMove.player;
-        updateScores(g);
-        return 1;
-    }
-    return 0;
-}
-int redoMove(Game *g){
-    if(g->redoCount > 0){
-        Move lastRedo = g->redo[g->redoCount - 1];
-        g->board[lastRedo.row][lastRedo.col] = (lastRedo.player == 0) ? 'X' : 'O';
-        g->undo[g->undoCount++] = lastRedo;
-        g->redoCount--;
-        g->turn = (lastRedo.player + 1) % 2;
-        updateScores(g);
-        return 1;
-    }
-    return 0;
-}
-int restartGame(Game *g){
-    memset(g->board, ' ', sizeof(g->board));
-    g->turn = 0;
-    g->undoCount = 0;
-    g->redoCount = 0;
-    updateScores(g);
-    return 1;
-    
-}
-int isValidColumn(const Game *g, int column){
-    return column >= 0 && column < COLS && g->board[0][column] == ' ';
+    g->players[0].score = scoreForPiece(g->board, 'X');
+    g->players[1].score = scoreForPiece(g->board, 'O');
 }
 int computerColumn(const Game *g){
     int bestScore = -1;
@@ -85,7 +49,7 @@ int computerColumn(const Game *g){
     for(int col=0; col<COLS; col++){
         if(isValidColumn(g, col)){
             Game tempGame = *g;
-            dropPiece(tempGame.board, col, 'O');
+            dropPiece(tempGame.board, col+1, 'O');
             updateScores(&tempGame);
             int score = tempGame.players[1].score;
             if(score > bestScore){

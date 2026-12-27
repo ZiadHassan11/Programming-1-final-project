@@ -69,12 +69,15 @@ int isBoardFull(char board[6][7]){
     }
     return 1;
 }
+int isValidColumn(const Game *g, int column){
+    return column >= 0 && column < COLS && g->board[0][column] == ' ';
+}
 void printHUD(const Game *g){
     printf("\n\n\n\n");
     printf(BLUE "\t\t\tPlayer 1 (X): %s %s %s | (Age: %d) | Score: %d\n", g->players[0].first, g->players[0].middle, g->players[0].last, g->players[0].age, g->players[0].score);
     printf("\t\t\tPlayer 2 (O): %s %s %s | (Age: %d) | Score: %d\n" RESET, g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
-    printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET, g->players[g->turn].first, g->players[g->turn].middle, g->players[g->turn].last, (g->turn == 1) ? 'X' : 'O');
+    printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET, g->players[g->turn - 1].first, g->players[g->turn - 1].middle, g->players[g->turn].last, (g->turn == 1) ? 'X' : 'O');
 }
 void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
@@ -82,39 +85,6 @@ void AnnounceWinner(const Game *g, int winner){
     }else{
         printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
-}
-int chainPoints(int length){
-    if(length == 4) return 100;
-    if(length == 5) return 150;
-    if(length >= 6) return 200;
-    return 0;
-}
-int scoreForPiece(char board[6][7], char piece){
-    int dr[4] = {0, 1, 1, -1};
-    int dc[4] = {1, 0, 1,  1};
-    int total = 0;
-    for(int r = 0; r < 6; r++){
-        for(int c = 0; c < 7; c++){
-            if(board[r][c] != piece) continue;
-            for(int d = 0; d < 4; d++){
-                int pr = r - dr[d];
-                int pc = c - dc[d];
-                if(pr >= 0 && pr < 6 && pc >= 0 && pc < 7 && board[pr][pc] == piece){
-                    continue;   /*so we count every chain once*/
-                }
-                int length = 0;
-                int rr = r, rc = c;
-                while(rr >= 0 && rr < 6 && rc >= 0 && rc < 7 && board[rr][rc] == piece){
-                    length++;
-                    rr += dr[d];
-                    rc += dc[d];
-                    /*increase chain length in current direction*/
-                }
-                total += chainPoints(length);
-            }
-        }
-    }
-    return total;
 }
 int readIntInRange(const char *prompt, int min, int max){
     char buf[100];
@@ -147,31 +117,4 @@ int readIntInRange(const char *prompt, int min, int max){
         }
         return value;
     }
-}
-void playGame(Game *g){
-    char board[6][7];
-    initializeBoard(board);
-    int currentPlayer = 0;
-    g->players[0].score = 0;
-    g->players[1].score = 0;
-    while(!isBoardFull(board)){
-        g->turn = currentPlayer + 1;
-        printHUD(g);
-        printBoard(board);
-        char piece = (currentPlayer == 0) ? 'X' : 'O';
-        int column = readIntInRange("Enter column (1-7): ", 1, 7);
-        if(isColumnFull(board, column)){
-            printf("Column %d is full. Try another.\n", column);
-            continue;
-        }
-        dropPiece(board, column, piece);
-        g->players[0].score = scoreForPiece(board, 'X');
-        g->players[1].score = scoreForPiece(board, 'O');
-        currentPlayer = 1 - currentPlayer;
-    }
-    printBoard(board);
-    int winner = 0;
-    if(g->players[0].score > g->players[1].score) winner = 1;
-    else if(g->players[1].score > g->players[0].score) winner = 2;
-    AnnounceWinner(g, winner);
 }
