@@ -35,7 +35,7 @@ void initializeBoard(char board[6][7]){
     }
 }
 void printBoard(char board[6][7]){
-    printf("\n\n\n\n");
+    printf("\n\n");
     printf("\t\t\t  1   2   3   4   5   6   7\n");
     printf(RED "\t\t\t+---+---+---+---+---+---+---+\n");
     for(int i=0; i<6; i++){
@@ -73,7 +73,7 @@ int isValidColumn(const Game *g, int column){
     return column >= 0 && column < COLS && g->board[0][column] == ' ';
 }
 void printHUD(const Game *g){
-    printf("\n\n\n\n");
+    printf("\n\n");
     printf(BLUE "\t\t\tPlayer 1 (X): %s %s %s | (Age: %d) | Score: %d\n", g->players[0].first, g->players[0].middle, g->players[0].last, g->players[0].age, g->players[0].score);
     printf("\t\t\tPlayer 2 (O): %s %s %s | (Age: %d) | Score: %d\n" RESET, g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
