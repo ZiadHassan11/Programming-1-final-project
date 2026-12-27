@@ -6,6 +6,7 @@
 #include "board.h"
 #include "score.h"
 #include "input.h"
+#include "game.h"
 
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
