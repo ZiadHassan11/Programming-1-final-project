@@ -22,14 +22,14 @@ void readName(const char *prompt, char *buffer, int size){
             printf("\nInput closed. Exiting.\n");
             exit(0);
         }
-        int len = (int)strlen(buffer);
+        int len = strlen(buffer);
         if(len == 0 || len >= size){
             printf("Invalid input. Please enter a name with less than %d characters.\n", size);
             continue;
         }
         int valid = 1;
         for(int i = 0; i < len; i++){
-            if(!isalpha((unsigned char)buffer[i]) && buffer[i] != ' '){
+            if(!isalpha(buffer[i]) && buffer[i] != ' '){
                 valid = 0;
                 break;
             }
@@ -49,14 +49,14 @@ int readAge(void){
             printf("\nInput closed. Exiting.\n");
             exit(0);
         }
-        int len = (int)strlen(buf);
+        int len = strlen(buf);
         if(len == 0 || len > 3){
             printf("Invalid input. Enter a valid age.\n");
             continue;
         }
         int allDigits = 1;
         for(int i = 0; i < len; i++){
-            if(!isdigit((unsigned char)buf[i])) allDigits = 0;
+            if(!isdigit(buf[i])) allDigits = 0;
         }
         if(!allDigits){
             printf("Invalid input. Enter a valid age.\n");
@@ -74,7 +74,7 @@ char readCommand(void){
     char buf[100];
     while(1){
         printf("Enter command (u for undo, r for redo, q for quit): ");
-        if(!readLine(buf, sizeof buf)){
+        if(!readLine(buf, sizeof(buf))){
             printf("\nInput closed. Exiting.\n");
             exit(0);
         }
