@@ -42,33 +42,7 @@ void readName(const char *prompt, char *buffer, int size){
     }
 }
 int readAge(void){
-    char buf[100];
-    while(1){
-        printf("Enter age: ");
-        if(!readLine(buf, sizeof buf)){
-            printf("\nInput closed. Exiting.\n");
-            exit(0);
-        }
-        int len = strlen(buf);
-        if(len == 0 || len > 3){
-            printf("Invalid input. Enter a valid age.\n");
-            continue;
-        }
-        int allDigits = 1;
-        for(int i = 0; i < len; i++){
-            if(!isdigit(buf[i])) allDigits = 0;
-        }
-        if(!allDigits){
-            printf("Invalid input. Enter a valid age.\n");
-            continue;
-        }
-        int age = atoi(buf);
-        if(age <= 0 || age > 120){
-            printf("Invalid input. Enter a valid age between 1 and 120.\n");
-            continue;
-        }
-        return age;
-    }
+    return readIntInRange("Enter age: ", 1, 100);
 }
 char readCommand(void){
     char buf[100];
