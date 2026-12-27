@@ -8,7 +8,6 @@ int main(){
     enableColors();
     char board[6][7];
     Game game = {0};
-    printHUD(&game);
     isColumnFull(board, 4);
     isBoardFull(board);
     ReadPlayer(&game.players[0], 1);
@@ -23,8 +22,6 @@ int main(){
     restartGame(&game);
     isValidColumn(&game, 4);
     computerColumn(&game);
-    recordMatch(1, "PVP", "Alice", 25, 10, "Bob", 30, 8);
-    queriesMenu();
     return 0;
 
 }
