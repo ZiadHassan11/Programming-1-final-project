@@ -3,6 +3,7 @@
 #include "score.h"
 #include "input.h"
 #include "records.h"
+#include "game.h"
 
 int main(){
     enableColors();
@@ -13,9 +14,6 @@ int main(){
     ReadPlayer(&game.players[0], 1);
     ReadPlayer(&game.players[1], 2);
     playGame(&game);
-    linevalue(4);
-    countline(&game, 0, 0, 0, 1, 'X');
-    playerScore(&game, 'X');
     updateScores(&game);
     undoMove(&game);
     redoMove(&game);
