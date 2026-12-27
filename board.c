@@ -74,41 +74,6 @@ void printHUD(const Game *g){
     printf("\t\t\tPlayer 2: %s %s %s | Age: %d | Score: %d\n", g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
 }
-int checkWinner(char board[6][7], char piece){
-    //  Horizontal
-    for(int i=0; i<6; i++){
-        for(int j=0; j<4; j++){
-            if(board[i][j] == piece && board[i][j+1] == piece && board[i][j+2] == piece && board[i][j+3] == piece){
-                return 1;
-            }
-        }
-    }
-    //  vertical
-    for(int j=0; j<7; j++){
-        for(int i=0; i<3; i++){
-            if(board[i][j] == piece && board[i+1][j] == piece && board[i+2][j] == piece && board[i+3][j] == piece){
-                return 1;
-            }
-        }
-    }
-    // bottom left l7ad top right diagonally
-    for(int i=3; i<6; i++){
-        for(int j=0; j<4; j++){
-            if(board[i][j] == piece && board[i-1][j+1] == piece && board[i-2][j+2] == piece && board[i-3][j+3] == piece){
-                return 1;
-            }
-        }
-    }
-    // top left l7ad bottom right diagonally
-    for(int i=0; i<3; i++){
-        for(int j=0; j<4; j++){
-            if(board[i][j] == piece && board[i+1][j+1] == piece && board[i+2][j+2] == piece && board[i+3][j+3] == piece){
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
 void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
         printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
