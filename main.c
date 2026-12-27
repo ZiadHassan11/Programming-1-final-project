@@ -23,8 +23,6 @@ int main(){
     restartGame(&game);
     isValidColumn(&game, 4);
     computerColumn(&game);
-    recordMatch(1, "PVP", "Alice", 25, 10, "Bob", 30, 8);
-    queriesMenu();
     return 0;
 
 }
