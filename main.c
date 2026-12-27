@@ -21,7 +21,6 @@ int main(){
     redoMove(&game);
     restartGame(&game);
     isValidColumn(&game, 4);
-    computerColumn(&game);
     return 0;
 
 }
