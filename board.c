@@ -81,7 +81,7 @@ void printHUD(const Game *g){
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
 }
 int checkWinner(char board[6][7], char piece){
-    // Check horizontal
+    //  Horizontal
     for(int i=0; i<6; i++){
         for(int j=0; j<4; j++){
             if(board[i][j] == piece && board[i][j+1] == piece && board[i][j+2] == piece && board[i][j+3] == piece){
@@ -89,7 +89,7 @@ int checkWinner(char board[6][7], char piece){
             }
         }
     }
-    // Check vertical
+    //  vertical
     for(int j=0; j<7; j++){
         for(int i=0; i<3; i++){
             if(board[i][j] == piece && board[i+1][j] == piece && board[i+2][j] == piece && board[i+3][j] == piece){
@@ -97,7 +97,7 @@ int checkWinner(char board[6][7], char piece){
             }
         }
     }
-    // Check diagonal (bottom-left to top-right)
+    // bottom left l7ad top right diagonally
     for(int i=3; i<6; i++){
         for(int j=0; j<4; j++){
             if(board[i][j] == piece && board[i-1][j+1] == piece && board[i-2][j+2] == piece && board[i-3][j+3] == piece){
@@ -105,7 +105,7 @@ int checkWinner(char board[6][7], char piece){
             }
         }
     }
-    // Check diagonal (top-left to bottom-right)
+    // top left l7ad bottom right diagonally
     for(int i=0; i<3; i++){
         for(int j=0; j<4; j++){
             if(board[i][j] == piece && board[i+1][j+1] == piece && board[i+2][j+2] == piece && board[i+3][j+3] == piece){
