@@ -8,7 +8,6 @@ int main(){
     enableColors();
     char board[6][7];
     Game game = {0};
-    printHUD(&game);
     isColumnFull(board, 4);
     isBoardFull(board);
     ReadPlayer(&game.players[0], 1);
