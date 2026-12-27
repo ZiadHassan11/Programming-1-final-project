@@ -77,7 +77,7 @@ void printHUD(const Game *g){
     printf(BLUE "\t\t\tPlayer 1 (X): %s %s %s | (Age: %d) | Score: %d\n", g->players[0].first, g->players[0].middle, g->players[0].last, g->players[0].age, g->players[0].score);
     printf("\t\t\tPlayer 2 (O): %s %s %s | (Age: %d) | Score: %d\n" RESET, g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
     printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
-    printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET, g->players[g->turn - 1].first, g->players[g->turn - 1].middle, g->players[g->turn].last, (g->turn == 1) ? 'X' : 'O');
+    printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET, g->players[g->turn - 1].first, g->players[g->turn - 1].middle, g->players[g->turn - 1].last, (g->turn == 1) ? 'X' : 'O');
 }
 void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
