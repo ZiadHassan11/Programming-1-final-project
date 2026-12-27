@@ -7,6 +7,7 @@
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
+#define WHITE "\033[37m"
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -35,7 +36,7 @@ void printBoard(char board[6][7]){
     for(int i=0; i<6; i++){
         printf("\t\t\t");
         for(int j=0; j<7; j++){  
-            printf(RED "|" RESET " %c ",board[i][j]);
+            printf(RED "|" WHITE " %c " RESET, board[i][j]);
         }
         printf(RED "|\n");
         printf("\t\t\t+---+---+---+---+---+---+---+\n" RESET);
@@ -146,5 +147,70 @@ void playGame(Game *g){
         }else{
             printf("Invalid move. Try again.\n");
         }
+    }
+}
+int chainPoints(int length){
+    if(length == 4) return 100;
+    if(length == 5) return 150;
+    if(length >= 6) return 200;
+    return 0;
+}
+int scoreForPiece(char board[6][7], char piece){
+    int dr[4] = {0, 1, 1, -1};
+    int dc[4] = {1, 0, 1,  1};
+    int total = 0;
+    for(int r = 0; r < 6; r++){
+        for(int c = 0; c < 7; c++){
+            if(board[r][c] != piece) continue;
+            for(int d = 0; d < 4; d++){
+                int pr = r - dr[d];
+                int pc = c - dc[d];
+                if(pr >= 0 && pr < 6 && pc >= 0 && pc < 7 && board[pr][pc] == piece){
+                    continue;   /*so we count every chain once*/
+                }
+                int length = 0;
+                int rr = r, rc = c;
+                while(rr >= 0 && rr < 6 && rc >= 0 && rc < 7 && board[rr][rc] == piece){
+                    length++;
+                    rr += dr[d];
+                    rc += dc[d];
+                    /*increase chain length in current direction*/
+                }
+                total += chainPoints(length);
+            }
+        }
+    }
+    return total;
+}
+int readIntInRange(const char *prompt, int min, int max){
+    char buf[100];
+    while(1){
+        printf("%s", prompt);
+        if(!readLine(buf, sizeof buf)){
+            printf("\nInput closed. Exiting.\n");
+            exit(0);
+        }
+
+        int len = (int)strlen(buf);
+        if(len == 0 || len > 9){
+            printf("Invalid input. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+
+        int allDigits = 1;
+        for(int i = 0; i < len; i++){
+            if(!isdigit((unsigned char)buf[i])) allDigits = 0;
+        }
+        if(!allDigits){
+            printf("Invalid input. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+
+        int value = atoi(buf);
+        if(value < min || value > max){
+            printf("Out of range. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+        return value;
     }
 }
