@@ -148,6 +148,3 @@ void playGame(Game *g){
         }
     }
 }
-void nigga(){
-    printf("nigga");
-}
