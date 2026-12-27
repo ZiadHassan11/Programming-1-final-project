@@ -5,7 +5,6 @@
 void initializeBoard(char board[6][7]);
 void printBoard(char board[6][7]);
 int dropPiece(char board[6][7], int column, char piece);
-int readLine(char *buffer, int size);
 void enableColors(void);
 int isColumnFull(char board[6][7], int column);
 int isBoardFull(char board[6][7]);
@@ -16,4 +15,5 @@ int chainPoints(int length);
 int scoreForPiece(char board[6][7], char piece);
 int readIntInRange(const char *prompt, int min, int max);
 void playGame(Game *g); 
+int readIntInRange(const char *prompt, int min, int max);
 #endif

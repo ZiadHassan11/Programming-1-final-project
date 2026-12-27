@@ -1,6 +1,10 @@
 #ifndef INPUT_H
 #define INPUT_H
-
 #include "types.h"
 
+int readLine(char *buffer, int size);
+void readName(const char *prompt, char *buffer, int size);
+int readAge(void);
+char readCommand(void);
+void ReadPlayer(Player *p, int number);
 #endif

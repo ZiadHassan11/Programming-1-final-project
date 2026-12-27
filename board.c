@@ -4,12 +4,16 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "board.h"
+#include "score.h"
+#include "input.h"
+
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
 #define WHITE "\033[37m"
 #ifdef _WIN32
 #include <windows.h>
+
 #endif
 void enableColors(void)
 {
@@ -52,16 +56,6 @@ int dropPiece(char board[6][7], int column, char piece){
         }
     }
     return 0;
-}
-int readLine(char *buffer, int size){
-    if( fgets(buffer,size,stdin) == NULL ) return 0;
-    if( strlen(buffer) > 0 && buffer[strlen(buffer)-1] == '\n' ){
-        buffer[strlen(buffer)-1] = '\0';
-    }else {
-        int c;                          
-        while ((c = getchar()) != '\n' && c != EOF);
-    }
-    return 1;
 }
 int isColumnFull(char board[6][7], int column){
     if(column<1 || column>7) return 1;
@@ -119,7 +113,7 @@ void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
         printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
     }else{
-        printf("\n\n\t\t\tGAME OVER! Player %d (%s %s %s) Wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
+        printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
 }
 int chainPoints(int length){
@@ -188,28 +182,27 @@ int readIntInRange(const char *prompt, int min, int max){
     }
 }
 void playGame(Game *g){
-    initializeBoard(g->board);
-    g->turn = 1;
-    g->undoCount = 0;
-    g->redoCount = 0;
+    char board[6][7];
+    initializeBoard(board);
+    int currentPlayer = 0;
     g->players[0].score = 0;
     g->players[1].score = 0;
-    while(!isBoardFull(g->board)){
+    while(!isBoardFull(board)){
+        g->turn = currentPlayer + 1;
         printHUD(g);
-        printBoard(g->board);
-        char piece = (g->turn == 1) ? 'X' : 'O';
+        printBoard(board);
+        char piece = (currentPlayer == 0) ? 'X' : 'O';
         int column = readIntInRange("Enter column (1-7): ", 1, 7);
-        if(isColumnFull(g->board, column)){
+        if(isColumnFull(board, column)){
             printf("Column %d is full. Try another.\n", column);
             continue;
         }
-        dropPiece(g->board, column, piece);
-        g->players[0].score = scoreForPiece(g->board, 'X');
-        g->players[1].score = scoreForPiece(g->board, 'O');
-        if(g->turn == 1) g->turn++;
-        else g->turn--;
+        dropPiece(board, column, piece);
+        g->players[0].score = scoreForPiece(board, 'X');
+        g->players[1].score = scoreForPiece(board, 'O');
+        currentPlayer = 1 - currentPlayer;
     }
-    printBoard(g->  board);
+    printBoard(board);
     int winner = 0;
     if(g->players[0].score > g->players[1].score) winner = 1;
     else if(g->players[1].score > g->players[0].score) winner = 2;

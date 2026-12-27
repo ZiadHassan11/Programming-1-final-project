@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "board.h"
 #include "score.h"
-
+#include "input.h"
 int main(){
     enableColors();
     char board[6][7];
@@ -10,6 +10,9 @@ int main(){
     isColumnFull(board, 4);
     isBoardFull(board);
     playGame(&game);
+    ReadPlayer(&game.players[0], 1);
+    ReadPlayer(&game.players[1], 2);
+    readCommand();
     linevalue(4);
     countline(&game, 0, 0, 0, 1, 'X');
     playerScore(&game, 'X');
