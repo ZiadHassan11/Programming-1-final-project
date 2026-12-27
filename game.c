@@ -60,6 +60,7 @@ void playGame(Game *g){
         updateScores(g);
         currentPlayer = 1 - currentPlayer;
     }
+    printHUD(g);
     printBoard(g->board);
     int winner = 0;
     if(g->players[0].score > g->players[1].score) winner = 1;
