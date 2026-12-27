@@ -117,36 +117,9 @@ int checkWinner(char board[6][7], char piece){
 }
 void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
-        printf("\n\n\t\t\tThe game is a draw!\n");
+        printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
     }else{
-        printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
-    }
-}
-void playGame(Game *g){
-    char board[6][7];
-    initializeBoard(board);
-    int currentPlayer = 0;
-    while(1){
-        printBoard(board);
-        printf("\nPlayer %d's turn (%c). Enter column (1-7): ", currentPlayer+1, currentPlayer == 0 ? 'X' : 'O');
-        char input[10];
-        readLine(input, sizeof(input));
-        int column = atoi(input);
-        if(dropPiece(board, column, currentPlayer == 0 ? 'X' : 'O')){
-            if(checkWinner(board, currentPlayer == 0 ? 'X' : 'O')){
-                printBoard(board);
-                AnnounceWinner(g, currentPlayer + 1);
-                break;
-            }
-            if(isBoardFull(board)){
-                printBoard(board);
-                AnnounceWinner(g, 0);
-                break;
-            }
-            currentPlayer = 1 - currentPlayer; // Switch player
-        }else{
-            printf("Invalid move. Try again.\n");
-        }
+        printf("\n\n\t\t\tGAME OVER! Player %d (%s %s %s) Wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
 }
 int chainPoints(int length){
@@ -187,11 +160,11 @@ int readIntInRange(const char *prompt, int min, int max){
     while(1){
         printf("%s", prompt);
         if(!readLine(buf, sizeof buf)){
-            printf("\nInput closed. Exiting.\n");
+            printf("\nInput closed. Exiting program.\n");
             exit(0);
         }
 
-        int len = (int)strlen(buf);
+        int len = strlen(buf);
         if(len == 0 || len > 9){
             printf("Invalid input. Enter a number from %d to %d.\n", min, max);
             continue;
@@ -199,7 +172,7 @@ int readIntInRange(const char *prompt, int min, int max){
 
         int allDigits = 1;
         for(int i = 0; i < len; i++){
-            if(!isdigit((unsigned char)buf[i])) allDigits = 0;
+            if(!isdigit(buf[i])) allDigits = 0;
         }
         if(!allDigits){
             printf("Invalid input. Enter a number from %d to %d.\n", min, max);
@@ -213,4 +186,31 @@ int readIntInRange(const char *prompt, int min, int max){
         }
         return value;
     }
+}
+void playGame(Game *g){
+    char board[6][7];
+    initializeBoard(board);
+    int currentPlayer = 0;
+    g->players[0].score = 0;
+    g->players[1].score = 0;
+    while(!isBoardFull(board)){
+        g->turn = currentPlayer + 1;
+        printHUD(g);
+        printBoard(board);
+        char piece = (currentPlayer == 0) ? 'X' : 'O';
+        int column = readIntInRange("Enter column (1-7): ", 1, 7);
+        if(isColumnFull(board, column)){
+            printf("Column %d is full. Try another.\n", column);
+            continue;
+        }
+        dropPiece(board, column, piece);
+        g->players[0].score = scoreForPiece(board, 'X');
+        g->players[1].score = scoreForPiece(board, 'O');
+        currentPlayer = 1 - currentPlayer;
+    }
+    printBoard(board);
+    int winner = 0;
+    if(g->players[0].score > g->players[1].score) winner = 1;
+    else if(g->players[1].score > g->players[0].score) winner = 2;
+    AnnounceWinner(g, winner);
 }
