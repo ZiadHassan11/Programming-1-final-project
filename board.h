@@ -6,6 +6,7 @@ void initializeBoard(char board[6][7]);
 void printBoard(char board[6][7]);
 int dropPiece(char board[6][7], int column, char piece);
 void enableColors(void);
+int isValidColumn(const Game *g, int column);
 int isColumnFull(char board[6][7], int column);
 int isBoardFull(char board[6][7]);
 void printHUD(const Game *g);
