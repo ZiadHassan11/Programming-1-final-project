@@ -188,27 +188,28 @@ int readIntInRange(const char *prompt, int min, int max){
     }
 }
 void playGame(Game *g){
-    char board[6][7];
-    initializeBoard(board);
-    int currentPlayer = 0;
+    initializeBoard(g->board);
+    g->turn = 1;
+    g->undoCount = 0;
+    g->redoCount = 0;
     g->players[0].score = 0;
     g->players[1].score = 0;
-    while(!isBoardFull(board)){
-        g->turn = currentPlayer + 1;
+    while(!isBoardFull(g->board)){
         printHUD(g);
-        printBoard(board);
-        char piece = (currentPlayer == 0) ? 'X' : 'O';
+        printBoard(g->board);
+        char piece = (g->turn == 1) ? 'X' : 'O';
         int column = readIntInRange("Enter column (1-7): ", 1, 7);
-        if(isColumnFull(board, column)){
+        if(isColumnFull(g->board, column)){
             printf("Column %d is full. Try another.\n", column);
             continue;
         }
-        dropPiece(board, column, piece);
-        g->players[0].score = scoreForPiece(board, 'X');
-        g->players[1].score = scoreForPiece(board, 'O');
-        currentPlayer = 1 - currentPlayer;
+        dropPiece(g->board, column, piece);
+        g->players[0].score = scoreForPiece(g->board, 'X');
+        g->players[1].score = scoreForPiece(g->board, 'O');
+        if(g->turn == 1) g->turn++;
+        else g->turn--;
     }
-    printBoard(board);
+    printBoard(g->  board);
     int winner = 0;
     if(g->players[0].score > g->players[1].score) winner = 1;
     else if(g->players[1].score > g->players[0].score) winner = 2;
