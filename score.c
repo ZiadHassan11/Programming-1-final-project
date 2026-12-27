@@ -1,8 +1,3 @@
-#include <stdio.h>
-#include <math.h>
-#include <string.h>
-#include <ctype.h>
-#include <stdlib.h>
 #include "score.h"
 #include "board.h"
 

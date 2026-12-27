@@ -1,22 +1,11 @@
 #include <stdio.h>
-#include <math.h>
 #include <string.h>
-#include <ctype.h>
-#include <stdlib.h>
 #include "board.h"
 #include "score.h"
 #include "input.h"
 #include "game.h"
 
-#define RED    "\033[31m"
-#define BLUE   "\033[34m"
-#define RESET  "\033[0m"
-#define WHITE "\033[37m"
-#define YELLOW "\033[33m"
-#ifdef _WIN32
-#include <windows.h>
 
-#endif
 int undoMove(Game *g){
     if(g->undoCount > 0){
         Move lastMove = g->undo[g->undoCount - 1];
@@ -51,8 +40,9 @@ int restartGame(Game *g){
     
 }
 void playGame(Game *g){
-    char board[6][7];
     initializeBoard(g->board);
+    g->undoCount = 0;
+    g->redoCount = 0;
     int currentPlayer = 0;
     g->players[0].score = 0;
     g->players[1].score = 0;
