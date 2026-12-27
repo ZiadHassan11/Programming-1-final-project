@@ -4,12 +4,16 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "board.h"
+#include "score.h"
+#include "input.h"
+
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
 #define WHITE "\033[37m"
 #ifdef _WIN32
 #include <windows.h>
+
 #endif
 void enableColors(void)
 {
@@ -52,16 +56,6 @@ int dropPiece(char board[6][7], int column, char piece){
         }
     }
     return 0;
-}
-int readLine(char *buffer, int size){
-    if( fgets(buffer,size,stdin) == NULL ) return 0;
-    if( strlen(buffer) > 0 && buffer[strlen(buffer)-1] == '\n' ){
-        buffer[strlen(buffer)-1] = '\0';
-    }else {
-        int c;                          
-        while ((c = getchar()) != '\n' && c != EOF);
-    }
-    return 1;
 }
 int isColumnFull(char board[6][7], int column){
     if(column<1 || column>7) return 1;
@@ -120,33 +114,6 @@ void AnnounceWinner(const Game *g, int winner){
         printf("\n\n\t\t\tThe game is a draw!\n");
     }else{
         printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
-    }
-}
-void playGame(Game *g){
-    char board[6][7];
-    initializeBoard(board);
-    int currentPlayer = 0;
-    while(1){
-        printBoard(board);
-        printf("\nPlayer %d's turn (%c). Enter column (1-7): ", currentPlayer+1, currentPlayer == 0 ? 'X' : 'O');
-        char input[10];
-        readLine(input, sizeof(input));
-        int column = atoi(input);
-        if(dropPiece(board, column, currentPlayer == 0 ? 'X' : 'O')){
-            if(checkWinner(board, currentPlayer == 0 ? 'X' : 'O')){
-                printBoard(board);
-                AnnounceWinner(g, currentPlayer + 1);
-                break;
-            }
-            if(isBoardFull(board)){
-                printBoard(board);
-                AnnounceWinner(g, 0);
-                break;
-            }
-            currentPlayer = 1 - currentPlayer; // Switch player
-        }else{
-            printf("Invalid move. Try again.\n");
-        }
     }
 }
 int chainPoints(int length){
@@ -212,5 +179,39 @@ int readIntInRange(const char *prompt, int min, int max){
             continue;
         }
         return value;
+    }
+}
+void playGame(Game *g){
+    char piece = (g->turn == 0) ? 'X' : 'O';
+    int column;
+    while(1){
+        printBoard(g->board);
+        printHUD(g);
+        if(g->vsComputer && g->turn == 1){
+            column = computerColumn(g);
+            printf("\nComputer chooses column %d\n", column);
+        }else{
+            column = readIntInRange("Enter column (1-7): ", 1, 7);
+        }
+        if(!isValidColumn(g, column)){
+            printf("Invalid move. Try again.\n");
+            continue;
+        }
+        dropPiece(g->board, column, piece);
+        g->undo[g->undoCount++] = (Move){.row = -1, .col = column-1, .player = g->turn};
+        g->redoCount = 0; // clear redo stack
+        updateScores(g);
+        if(checkWinner(g->board, piece)){
+            printBoard(g->board);
+            AnnounceWinner(g, g->turn + 1);
+            break;
+        }
+        if(isBoardFull(g->board)){
+            printBoard(g->board);
+            AnnounceWinner(g, 0); // Draw
+            break;
+        }
+        g->turn = (g->turn + 1) % 2;
+        piece = (g->turn == 0) ? 'X' : 'O';
     }
 }
