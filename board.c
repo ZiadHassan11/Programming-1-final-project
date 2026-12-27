@@ -116,33 +116,6 @@ void AnnounceWinner(const Game *g, int winner){
         printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
 }
-void playGame(Game *g){
-    char board[6][7];
-    initializeBoard(board);
-    int currentPlayer = 0;
-    while(1){
-        printBoard(board);
-        printf("\nPlayer %d's turn (%c). Enter column (1-7): ", currentPlayer+1, currentPlayer == 0 ? 'X' : 'O');
-        char input[10];
-        readLine(input, sizeof(input));
-        int column = atoi(input);
-        if(dropPiece(board, column, currentPlayer == 0 ? 'X' : 'O')){
-            if(checkWinner(board, currentPlayer == 0 ? 'X' : 'O')){
-                printBoard(board);
-                AnnounceWinner(g, currentPlayer + 1);
-                break;
-            }
-            if(isBoardFull(board)){
-                printBoard(board);
-                AnnounceWinner(g, 0);
-                break;
-            }
-            currentPlayer = 1 - currentPlayer; // Switch player
-        }else{
-            printf("Invalid move. Try again.\n");
-        }
-    }
-}
 int chainPoints(int length){
     if(length == 4) return 100;
     if(length == 5) return 150;
@@ -206,5 +179,32 @@ int readIntInRange(const char *prompt, int min, int max){
             continue;
         }
         return value;
+    }
+}
+void playGame(Game *g){
+    char board[6][7];
+    initializeBoard(board);
+    int currentPlayer = 0;
+    while(1){
+        printBoard(board);
+        printf("\nPlayer %d's turn (%c). Enter column (1-7): ", currentPlayer+1, currentPlayer == 0 ? 'X' : 'O');
+        char input[10];
+        readLine(input, sizeof(input));
+        int column = atoi(input);
+        if(dropPiece(board, column, currentPlayer == 0 ? 'X' : 'O')){
+            if(checkWinner(board, currentPlayer == 0 ? 'X' : 'O')){
+                printBoard(board);
+                AnnounceWinner(g, currentPlayer + 1);
+                break;
+            }
+            if(isBoardFull(board)){
+                printBoard(board);
+                AnnounceWinner(g, 0);
+                break;
+            }
+            currentPlayer = 1 - currentPlayer; // Switch player
+        }else{
+            printf("Invalid move. Try again.\n");
+        }
     }
 }
