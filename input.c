@@ -95,3 +95,35 @@ void ReadPlayer(Player *p,int number){
     readName(prompt, p->last, NAME_LEN);
     p->age = readAge();
 }
+int readIntInRange(const char *prompt, int min, int max){
+    char buf[100];
+    while(1){
+        printf("%s", prompt);
+        if(!readLine(buf, sizeof buf)){
+            printf("\nInput closed. Exiting program.\n");
+            exit(0);
+        }
+
+        int len = strlen(buf);
+        if(len == 0 || len > 9){
+            printf("Invalid input. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+
+        int allDigits = 1;
+        for(int i = 0; i < len; i++){
+            if(!isdigit(buf[i])) allDigits = 0;
+        }
+        if(!allDigits){
+            printf("Invalid input. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+
+        int value = atoi(buf);
+        if(value < min || value > max){
+            printf("Out of range. Enter a number from %d to %d.\n", min, max);
+            continue;
+        }
+        return value;
+    }
+}

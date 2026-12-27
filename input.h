@@ -7,4 +7,5 @@ void readName(const char *prompt, char *buffer, int size);
 int readAge(void);
 char readCommand(void);
 void ReadPlayer(Player *p, int number);
+int readIntInRange(const char *prompt, int min, int max);
 #endif
