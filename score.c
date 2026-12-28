@@ -1,39 +1,41 @@
 #include "score.h"
-#include "board.h"
 
-int chainPoints(int length){
-    if(length == 4) return 100;
-    if(length == 5) return 150;
-    if(length >= 6) return 200;
+int chainPoints(int length)
+{
+    if (length == 4) return 100;
+    if (length == 5) return 150;
+    if (length >= 6) return 200;
     return 0;
 }
-int scoreForPiece(char board[6][7], char piece){
+static int countDirection(char board[ROWS][COLS], int r, int c, int dr, int dc)
+{
+    char piece = board[r][c];
+    int count = 0;
+
+    r += dr;
+    c += dc;
+    while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] == piece) {
+        count++;
+        r += dr;
+        c += dc;
+    }
+    return count;
+}
+
+int scoreForMove(char board[ROWS][COLS], int row, int col)
+{
     int dr[4] = {0, 1, 1, -1};
     int dc[4] = {1, 0, 1,  1};
-    int total = 0;
-    for(int r = 0; r < 6; r++){
-        for(int c = 0; c < 7; c++){
-            if(board[r][c] != piece) continue;
-            for(int d = 0; d < 4; d++){
-                int pr = r - dr[d];
-                int pc = c - dc[d];
-                if(pr >= 0 && pr < 6 && pc >= 0 && pc < 7 && board[pr][pc] == piece){
-                    continue;   /*so we count every chain once*/
-                }
-                int length = 0;
-                int rr = r, rc = c;
-                while(rr >= 0 && rr < 6 && rc >= 0 && rc < 7 && board[rr][rc] == piece){
-                    length++;
-                    rr += dr[d];
-                    rc += dc[d];
-                    /*increase chain length in current direction*/
-                }
-                total += chainPoints(length);
-            }
-        }
+    int d, total = 0;
+
+    for (d = 0; d < 4; d++) {
+        int length = 1 + countDirection(board, row, col, dr[d], dc[d])
+                       + countDirection(board, row, col, -dr[d], -dc[d]);
+        total += chainPoints(length);
     }
     return total;
 }
+<<<<<<< HEAD
 void updateScores(Game *g){
     g->players[0].score = scoreForPiece(g->board, 'X');
     g->players[1].score = scoreForPiece(g->board, 'O');
@@ -55,3 +57,5 @@ void updateScores(Game *g){
     }
     return bestColumn;
 }*/
+=======
+>>>>>>> 14025be5a97b20cbc5672d2f66c683dc781589d5

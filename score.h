@@ -1,9 +1,9 @@
 #ifndef SCORE_H
 #define SCORE_H
 
-#include "types.h"
+#include "game.h"
+
 int chainPoints(int length);
-int scoreForPiece(char board[6][7], char piece);
-void updateScores(Game *g);
-int computerColumn(const Game *g);
+int scoreForMove(char board[ROWS][COLS], int row, int col);
+
 #endif
