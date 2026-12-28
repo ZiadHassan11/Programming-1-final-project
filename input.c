@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "input.h"
+#include "game.h"
 
 int readLine(char *buffer, int size){
     if( fgets(buffer,size,stdin) == NULL ) 
@@ -44,29 +45,31 @@ void readName(const char *prompt, char *buffer, int size){
 int readAge(void){
     return readIntInRange("Enter age: ", 1, 100);
 }
-char readCommand(void){
+int readMove(const char *prompt){
     char buf[100];
     while(1){
-        printf("Enter command (u for undo, r for redo, q for quit): ");
-        if(!readLine(buf, sizeof(buf))){
-            printf("\nInput closed. Exiting.\n");
+        printf("%s", prompt);
+        if(!readLine(buf, sizeof buf)){
+            printf("\nInput closed. Exiting program.\n");
             exit(0);
         }
-        if(strlen(buf) != 1 || (buf[0] != 'u' && buf[0] != 'r' && buf[0] != 'q')){
-            printf("Invalid command. Please enter 'u', 'r', or 'q'.\n");
+        if(strlen(buf) != 1){
+            printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
             continue;
         }
-        return buf[0];
+        char ch = toupper(buf[0]);
+        if(ch >= '1' && ch <= '7') return ch - '0';
+        if(ch == 'U' || ch == 'R' || ch == 'N' || ch == 'S' || ch == 'Q') return ch;
+        printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
     }
 }
-void ReadPlayer(Player *p,int number){
-    char prompt[100];
-    snprintf(prompt, sizeof prompt, "Enter first name for Player %d: ", number);
-    readName(prompt, p->first, NAME_LEN);
-    snprintf(prompt, sizeof prompt, "Enter middle name for Player %d: ", number);
-    readName(prompt, p->middle, NAME_LEN);
-    snprintf(prompt, sizeof prompt, "Enter last name for Player %d: ", number);
-    readName(prompt, p->last, NAME_LEN);
+void ReadPlayer(Player *p, int number){
+    printf("Enter first name for Player %d: ", number);
+    readName("", p->first, NAME_LEN);
+    printf("Enter middle name for Player %d: ", number);
+    readName("", p->middle, NAME_LEN);
+    printf("Enter last name for Player %d: ", number);
+    readName("", p->last, NAME_LEN);
     p->age = readAge();
 }
 int readIntInRange(const char *prompt, int min, int max){

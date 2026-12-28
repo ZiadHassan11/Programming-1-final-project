@@ -7,7 +7,6 @@
 
 int main(){
     enableColors();
-    char board[6][7];
     Game game = {0};
     ReadPlayer(&game.players[0], 1);
     ReadPlayer(&game.players[1], 2);
