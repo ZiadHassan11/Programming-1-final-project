@@ -7,7 +7,7 @@
 #define LINE_LEN 128
 #define MAX_PLAYERS 200
 #define MAX_MATCHES 500
-#define FULL_LEN    90      /* first + middle + last */
+#define FULL_LEN    90
 #define REC_LINE    300
 
 typedef struct {
@@ -21,13 +21,13 @@ typedef struct {
 typedef struct {
     int row, col;
     int player;
-    int oldScore; /* mover's score before this move, used by undo */
+    int oldScore;
 } Move;
 
 typedef struct {
     int id;
     int vsComputer;
-    int turn; /* 1 or 2 */
+    int turn;
     char startTime[20];
     char board[ROWS][COLS];
     Player players[2];
