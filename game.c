@@ -104,6 +104,10 @@ static void undoOne(Game *g)
 
 int undoMove(Game *g)
 {
+    if (g->undoCount == 0) {
+        printf("Nothing to undo.\n");
+        return 0;
+    }
     undoOne(g);
     while (g->vsComputer && g->turn != 1) 
         undoOne(g);
