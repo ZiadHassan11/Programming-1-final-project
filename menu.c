@@ -6,6 +6,7 @@
 #include "input.h"
 #include "game.h"
 #include "menu.h"
+#include <time.h>
 
 void ShowMainMenu() {
     printf("Welcome to the Game!\n");

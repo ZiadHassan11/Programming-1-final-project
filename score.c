@@ -38,7 +38,7 @@ void updateScores(Game *g){
     g->players[0].score = scoreForPiece(g->board, 'X');
     g->players[1].score = scoreForPiece(g->board, 'O');
 }
-int computerColumn(const Game *g){
+/*int computerColumn(const Game *g){
     int bestScore = -1;
     int bestColumn = -1;
     for(int col=0; col<COLS; col++){
@@ -54,4 +54,4 @@ int computerColumn(const Game *g){
         }
     }
     return bestColumn;
-}
+}*/
