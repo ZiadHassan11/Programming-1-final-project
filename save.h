@@ -1,7 +1,7 @@
 #ifndef SAVE_H
 #define SAVE_H
 
-#include "types.h"
+#include "game.h"
 
 typedef enum {
     SAVE_OK,
@@ -11,10 +11,14 @@ typedef enum {
     SAVE_IO_ERROR
 } SaveStatus;
 
-SaveStatus saveGame(const Game *game);
+SaveStatus saveGame(Game *game);
 SaveStatus loadGame(int gameId, Game *game);
+SaveStatus deleteSave(int gameId);
 int saveExists(int gameId);
 int hasSavedGames(void);
-SaveStatus deleteSave(int gameId);
+
+int generateGameId(void); /* unique 1000-9999, or 0 if none left */
+void markFinished(int gameId);
+int isFinished(int gameId);
 
 #endif
