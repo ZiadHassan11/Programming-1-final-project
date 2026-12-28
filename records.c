@@ -7,8 +7,7 @@
 #include "records.h"
 #include "types.h"
 
-/* Check if two names are the same */
-static int sameName(const char a[], const char b[])
+static int sameName(const char a[], const char b[])  /* Check if two names are the same */
 {
     int i = 0;
 
@@ -37,8 +36,7 @@ static void makeFullName(const Player *p, char full[])
     strcat(full, p->last);
 }
 
-/* Read players from the file */
-static int loadPlayers(Profile list[])
+static int loadPlayers(Profile list[])   /* Read players from the file */
 {
     FILE *file;
     char line[REC_LINE];
@@ -63,8 +61,7 @@ static int loadPlayers(Profile list[])
     return n;
 }
 
-/* Read match history */
-static int loadMatches(Result list[])
+static int loadMatches(Result list[])  /* Read match history */
 {
     FILE *file;
     char line[REC_LINE];
@@ -97,8 +94,7 @@ static int loadMatches(Result list[])
     return n;
 }
 
-/* Check which player has the better rank */
-static int ranksBefore(const Profile *a, const Profile *b)
+static int ranksBefore(const Profile *a, const Profile *b)  /* Check which player has the better rank */
 {
     if (a->highest > b->highest)
         return 1;
@@ -109,7 +105,6 @@ static int ranksBefore(const Profile *a, const Profile *b)
     return 0;
 }
 
-/* Sort players */
 static void sortPlayers(Profile list[], int n)
 {
     int i, j;
@@ -126,8 +121,7 @@ static void sortPlayers(Profile list[], int n)
     }
 }
 
-/* Sort matches by date */
-static void sortMatches(Result list[], int n, int oldestFirst)
+static void sortMatches(Result list[], int n, int oldestFirst)  /* Sort matches by date */
 {
     int i, j;
     Result temp;
@@ -153,8 +147,7 @@ static void sortMatches(Result list[], int n, int oldestFirst)
     }
 }
 
-/* Print one match */
-static void printMatch(const Result *m)
+static void printMatch(const Result *m)  /* Print one match */
 {
     char outcome[20];
 
@@ -170,8 +163,7 @@ static void printMatch(const Result *m)
            m->p2, m->score2, outcome);
 }
 
-/* Find a player */
-static int findPlayer(const Profile list[], int n, const char name[])
+static int findPlayer(const Profile list[], int n, const char name[])  /* Find a player */
 {
     int i;
 
@@ -282,8 +274,7 @@ void showHighestScore(void)
     }
 }
 
-/* Convert the date to a format that can be compared */
-static int makeDateKey(const char input[], char key[])
+static int makeDateKey(const char input[], char key[])  /* Convert the date to a format that can be compared */
 {
     int d, m, y;
     int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -346,9 +337,7 @@ void showRecentMatches(void)
         printf("No matches on this date.\n");
 }
 
-/* Update player information after a match */
-static void updatePlayer(Profile list[], int *n, const char name[],
-                         int age, int score, int otherScore)
+static void updatePlayer(Profile list[], int *n, const char name[],int age, int score, int otherScore) /* Update player information after a match */
 {
     int i;
     Profile p = {0};
@@ -381,8 +370,7 @@ static void updatePlayer(Profile list[], int *n, const char name[],
         list[i].highest = score;
 }
 
-/* Save players to file */
-static void savePlayers(const Profile list[], int n)
+static void savePlayers(const Profile list[], int n)  /* Save players to file */
 {
     FILE *file;
     int i;
@@ -405,8 +393,7 @@ static void savePlayers(const Profile list[], int n)
     fclose(file);
 }
 
-/* Add match to history file */
-static void appendMatch(const Result *m)
+static void appendMatch(const Result *m)  /* Add match to history file */
 {
     FILE *file;
 
