@@ -8,38 +8,63 @@
 #define RESET "\033[0m"
 
 
+/* Paste these into board.c (below scoreForPiece) and add the prototypes
+   to board.h:
+       void updateScores(Game *g);
+       int undoMove(Game *g);
+       int redoMove(Game *g);
+       int restartGame(Game *g);
+   Conventions used everywhere:
+       turn / player are 1 or 2   (1 = X, 2 = O)
+       a Move stores row, col (col is 0-6), player (1 or 2), oldScore */
+#include <stdio.h>
+#include "board.h"
+
+void updateScores(Game *g){
+    g->players[0].score = scoreForPiece(g->board, 'X');
+    g->players[1].score = scoreForPiece(g->board, 'O');
+}
+
 int undoMove(Game *g){
-    if(g->undoCount > 0){
-        Move lastMove = g->undo[g->undoCount - 1];
-        g->board[lastMove.row][lastMove.col] = ' ';
-        g->redo[g->redoCount++] = lastMove;
-        g->undoCount--;
-        g->turn = lastMove.player;
-        updateScores(g);
-        return 1;
+    if(g->undoCount == 0){
+        printf("Nothing to undo.\n");
+        return 0;
     }
-    return 0;
-}
-int redoMove(Game *g){
-    if(g->redoCount > 0){
-        Move lastRedo = g->redo[g->redoCount - 1];
-        g->board[lastRedo.row][lastRedo.col] = (lastRedo.player == 0) ? 'X' : 'O';
-        g->undo[g->undoCount++] = lastRedo;
-        g->redoCount--;
-        g->turn = (lastRedo.player + 1) % 2;
-        updateScores(g);
-        return 1;
-    }
-    return 0;
-}
-int restartGame(Game *g){
-    memset(g->board, ' ', sizeof(g->board));
-    g->turn = 0;
-    g->undoCount = 0;
-    g->redoCount = 0;
+    g->undoCount--;
+    Move m = g->undo[g->undoCount];
+    g->board[m.row][m.col] = ' ';
+    g->redo[g->redoCount] = m;
+    g->redoCount++;
+    g->turn = m.player;
     updateScores(g);
     return 1;
-    
+}
+
+int redoMove(Game *g){
+    if(g->redoCount == 0){
+        printf("Nothing to redo.\n");
+        return 0;
+    }
+    g->redoCount--;
+    Move m = g->redo[g->redoCount];
+    if(m.player == 1) g->board[m.row][m.col] = 'X';
+    else g->board[m.row][m.col] = 'O';
+    g->undo[g->undoCount] = m;
+    g->undoCount++;
+    if(m.player == 1) g->turn = 2;
+    else g->turn = 1;
+    updateScores(g);
+    return 1;
+}
+
+int restartGame(Game *g){
+    initializeBoard(g->board);
+    g->turn = 1;
+    g->undoCount = 0;
+    g->redoCount = 0;
+    g->players[0].score = 0;
+    g->players[1].score = 0;
+    return 1;
 }
 void playGame(Game *g){
     initializeBoard(g->board);
