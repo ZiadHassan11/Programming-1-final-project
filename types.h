@@ -5,6 +5,10 @@
 #define COLS 7
 #define NAME_LEN 30
 #define LINE_LEN 128
+#define MAX_PLAYERS 200
+#define MAX_MATCHES 500
+#define FULL_LEN    90      /* first + middle + last */
+#define REC_LINE    300
 
 typedef struct {
     char first[NAME_LEN];
@@ -32,10 +36,16 @@ typedef struct {
     int undoCount;
     int redoCount;
 } Game;
+
 typedef struct {
-    int id, score1, score2, outcome;
-    char when[20], mode[4], p1[NAME_LEN], p2[NAME_LEN];
-} Match;
+    char name[FULL_LEN];
+    int age, matches, wins, losses, draws, highest;
+} Profile;
+
+typedef struct {
+    int id, score1, score2;
+    char when[20], mode[4], p1[FULL_LEN], p2[FULL_LEN];
+} Result;
 
 
 #endif

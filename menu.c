@@ -43,3 +43,17 @@ void showHowToPlay() {
             return;
     }
 }
+void queriesMenu(void)
+{
+    int choice;
+    while (1) {
+        printf("\n1) Leaderboard\n2) Search player\n3) Highest score\n"
+               "4) Recent matches\n0) Back\n");
+        choice = readIntInRange("Choice: ", 0, 4);
+        if (choice == 0) return;
+        if (choice == 1) showLeaderboard();
+        if (choice == 2) searchPlayer();
+        if (choice == 3) showHighestScore();
+        if (choice == 4) showRecentMatches();
+    }
+}

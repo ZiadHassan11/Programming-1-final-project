@@ -1,90 +1,93 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <stdlib.h>
-#include "input.h"
-#include "types.h"
-#include "records.h"
 #include <time.h>
+#include "input.h"
+#include "records.h"
+#include "types.h"
+ 
 
-/*
+/* Compares two names, ignoring capital letters */
 static int sameName(const char *a, const char *b)
 {
-    while (*a && *b) {
-        if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
+    int i = 0;
+    while (a[i] != '\0' && b[i] != '\0') {
+        if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i]))
             return 0;
-        a++;
-        b++;
+        i++;
     }
-    return *a == *b;
+    return a[i] == b[i];
 }
 
-static Player *loadPlayers(int *count)
+static void makeFullName(const Player *p, char full[])
 {
-    FILE *f = fopen("players.txt", "r");
-    Player *list = NULL, *tmp, p;
-    char line[LINE_LEN];
-    int cap = 0;
-
-    *count = 0;
-    if (f == NULL)
-        return NULL;
-    while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "%159[^|]|%159[^|]|%159[^|]|%d|%d|%d|%d|%d|%d", p.first, p.middle, p.last, &p.age, &p.matches,
-                   &p.wins, &p.losses, &p.draws, &p.highest) != 9)
-            continue;
-        if (*count == cap) {
-            cap = cap ? cap * 2 : 16;
-            tmp = realloc(list, cap * sizeof *list);
-            if (tmp == NULL)
-                break;
-            list = tmp;
-        }
-        list[(*count)++] = p;
-    }
-    fclose(f);
-    return list;
+    if (p->middle[0] != '\0')
+        sprintf(full, "%s %s %s", p->first, p->middle, p->last);
+    else
+        sprintf(full, "%s %s", p->first, p->last);
 }
 
-static Match *loadMatches(int *count)
+/* Fills the array from players.txt and returns how many were read */
+static int loadPlayers(Profile list[])
 {
-    FILE *f = fopen("match_history.txt", "r");
-    Match *list = NULL, *tmp, m;
-    char line[LINE_LEN];
-    int cap = 0;
+    char line[REC_LINE];
+    int n = 0;
+    FILE *file = fopen("players.txt", "r");
 
-    *count = 0;
-    if (f == NULL)
-        return NULL;
-    while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "%d|%19[^|]|%3[^|]|%159[^|]|%d|%159[^|]|%d|%d", &m.id, m.when,
-                   m.mode, m.p1, &m.score1, m.p2, &m.score2, &m.outcome) != 8)
-            continue;
-        if (*count == cap) {
-            cap = cap ? cap * 2 : 16;
-            tmp = realloc(list, cap * sizeof *list);
-            if (tmp == NULL)
-                break;
-            list = tmp;
-        }
-        list[(*count)++] = m;
+    if (file == NULL)
+        return 0;
+    while (n < MAX_PLAYERS && fgets(line, sizeof line, file) != NULL) {
+        Profile *p = &list[n];
+        if (sscanf(line, "%89[^|]|%d|%d|%d|%d|%d|%d", p->name, &p->age,
+                   &p->matches, &p->wins, &p->losses, &p->draws,
+                   &p->highest) == 7)
+            n++;
     }
-    fclose(f);
-    return list;
+    fclose(file);
+    return n;
 }
 
-static int ranksBefore(const Player *a, const Player *b)
+/* Fills the array from match_history.txt, keeping the newest ones */
+static int loadMatches(Result list[])
+{
+    char line[REC_LINE];
+    int n = 0, i;
+    Result m;
+    FILE *file = fopen("match_history.txt", "r");
+
+    if (file == NULL)
+        return 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (sscanf(line, "%d|%19[^|]|%3[^|]|%89[^|]|%d|%89[^|]|%d",
+                   &m.id, m.when, m.mode, m.p1, &m.score1,
+                   m.p2, &m.score2) != 7)
+            continue;
+        if (n == MAX_MATCHES) {          /* full: drop the oldest */
+            for (i = 1; i < n; i++)
+                list[i - 1] = list[i];
+            n--;
+        }
+        list[n] = m;
+        n++;
+    }
+    fclose(file);
+    return n;
+}
+
+static int ranksBefore(const Profile *a, const Profile *b)
 {
     if (a->highest != b->highest)
         return a->highest > b->highest;
     return a->wins > b->wins;
 }
 
-static void sortPlayers(Player *list, int n)
+/* Insertion sort */
+static void sortPlayers(Profile list[], int n)
 {
-    for (int i = 1; i < n; i++) {
-        Player key = list[i];
-        int j = i - 1;
+    int i, j;
+    for (i = 1; i < n; i++) {
+        Profile key = list[i];
+        j = i - 1;
         while (j >= 0 && ranksBefore(&key, &list[j])) {
             list[j + 1] = list[j];
             j--;
@@ -93,11 +96,13 @@ static void sortPlayers(Player *list, int n)
     }
 }
 
-static void sortMatches(Match *list, int n, int oldestFirst)
+/* Insertion sort by date and time */
+static void sortMatches(Result list[], int n, int oldestFirst)
 {
-    for (int i = 1; i < n; i++) {
-        Match key = list[i];
-        int j = i - 1;
+    int i, j;
+    for (i = 1; i < n; i++) {
+        Result key = list[i];
+        j = i - 1;
         while (j >= 0 && (oldestFirst ? strcmp(key.when, list[j].when) < 0
                                       : strcmp(key.when, list[j].when) > 0)) {
             list[j + 1] = list[j];
@@ -107,89 +112,92 @@ static void sortMatches(Match *list, int n, int oldestFirst)
     }
 }
 
-static void printMatch(const Match *m)
+static void printMatch(const Result *m)
 {
-    const char *result = m->outcome == 1 ? "Player 1 Win"
-                       : m->outcome == 2 ? "Player 2 Win" : "Draw";
-    printf("#%d | %s | %s | %s (%d) vs %s (%d) | %s\n", m->id, m->when, m->mode,
-           m->p1, m->score1, m->p2, m->score2, result);
+    const char *outcome = "Draw";
+
+    if (m->score1 > m->score2)
+        outcome = "Player 1 Win";
+    else if (m->score2 > m->score1)
+        outcome = "Player 2 Win";
+
+    printf("#%d | %s | %s | %s (%d) vs %s (%d) | %s\n", m->id, m->when,
+           m->mode, m->p1, m->score1, m->p2, m->score2, outcome);
+}
+
+/* Linear search: returns the position of the player, or -1 */
+static int findPlayer(const Profile list[], int n, const char name[])
+{
+    int i;
+    for (i = 0; i < n; i++)
+        if (sameName(list[i].name, name))
+            return i;
+    return -1;
 }
 
 void showLeaderboard(void)
 {
-    int n;
-    Player *list = loadPlayers(&n);
+    Profile list[MAX_PLAYERS];
+    int n = loadPlayers(list), i;
 
     if (n == 0) {
         printf("No players recorded yet.\n");
-    } else {
-        sortPlayers(list, n);
-        printf("\n%-5s %-30s %-8s %-12s %s\n", "Rank", "Player", "Highest", "W-L-D", "Played");
-        for (int i = 0; i < n; i++) {
-            char wld[40];
-            snprintf(wld, sizeof wld, "%d-%d-%d", list[i].wins, list[i].losses, list[i].draws);
-            printf("%-5d %-30s %-8d %-12s %d\n", i + 1, list[i].first,
-                   list[i].highest, wld, list[i].matches);
-        }
+        return;
     }
-    free(list);
+    sortPlayers(list, n);
+    printf("\n%-5s %-30s %-8s %-10s %s\n",
+           "Rank", "Player", "Highest", "W-L-D", "Played");
+    for (i = 0; i < n; i++)
+        printf("%-5d %-30s %-8d %d-%d-%-6d %d\n", i + 1, list[i].name,
+               list[i].highest, list[i].wins, list[i].losses,
+               list[i].draws, list[i].matches);
 }
 
 void searchPlayer(void)
 {
-    char name[NAME_LEN];
-    int np, nm, i, found = 0;
-    Player *players;
-    Match *matches;
+    Profile players[MAX_PLAYERS];
+    static Result matches[MAX_MATCHES];
+    char name[FULL_LEN];
+    int np, nm, i, found;
 
     printf("Enter player full name: ");
-    if (!readLine(name, sizeof name) || name[0] == '\0') {
-        printf("Name cannot be empty.\n");
+    if (!readLine(name, sizeof name))
         return;
-    }
-    players = loadPlayers(&np);
-    for (i = 0; i < np && !sameName(players[i].first, name); i++)
-        ;
-    if (i == np) {
+    np = loadPlayers(players);
+    found = findPlayer(players, np, name);
+    if (found == -1) {
         printf("Player not found.\n");
-        free(players);
         return;
     }
     printf("\n%s (Age %d)\nHighest: %d | Played: %d | W-L-D: %d-%d-%d\n",
-           players[i].first, players[i].age, players[i].highest, players[i].matches,
-           players[i].wins, players[i].losses, players[i].draws);
+           players[found].name, players[found].age, players[found].highest,
+           players[found].matches, players[found].wins,
+           players[found].losses, players[found].draws);
 
-    matches = loadMatches(&nm);
+    nm = loadMatches(matches);
     sortMatches(matches, nm, 1);
     for (i = 0; i < nm; i++)
-        if (sameName(matches[i].p1, name) || sameName(matches[i].p2, name)) {
+        if (sameName(matches[i].p1, name) || sameName(matches[i].p2, name))
             printMatch(&matches[i]);
-            found = 1;
-        }
-    if (!found)
-        printf("No matches recorded.\n");
-    free(players);
-    free(matches);
 }
 
 void showHighestScore(void)
 {
-    int n, best = 0;
-    Match *list = loadMatches(&n);
+    static Result list[MAX_MATCHES];
+    int n = loadMatches(list), best = 0, i;
 
     if (n == 0) {
         printf("No matches recorded yet.\n");
-        free(list);
         return;
     }
-    for (int i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         if (list[i].score1 > best)
             best = list[i].score1;
         if (list[i].score2 > best)
             best = list[i].score2;
     }
     printf("\nHighest score: %d\n", best);
-    for (int i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         if (list[i].score1 == best)
             printf("%s | Game #%d | Opponent: %s | %s\n",
                    list[i].p1, list[i].id, list[i].p2, list[i].when);
@@ -197,10 +205,10 @@ void showHighestScore(void)
             printf("%s | Game #%d | Opponent: %s | %s\n",
                    list[i].p2, list[i].id, list[i].p1, list[i].when);
     }
-    free(list);
 }
 
-static int makeDateKey(const char *input, char *key, int size)
+/* Turns DD/MM/YYYY into YYYY-MM-DD. Returns 0 if the date is wrong */
+static int makeDateKey(const char input[], char key[])
 {
     int d, m, y;
     char extra;
@@ -214,145 +222,95 @@ static int makeDateKey(const char *input, char *key, int size)
         days[1] = 29;
     if (d < 1 || d > days[m - 1])
         return 0;
-    snprintf(key, size, "%04d-%02d-%02d", y, m, d);
+    sprintf(key, "%04d-%02d-%02d", y, m, d);
     return 1;
 }
 
 void showRecentMatches(void)
 {
-    int n, found = 0;
+    static Result list[MAX_MATCHES];
     char input[32], key[32];
-    Match *list = loadMatches(&n);
+    int n = loadMatches(list), found = 0, i;
 
     if (n == 0) {
         printf("No matches recorded yet.\n");
-        free(list);
         return;
     }
     sortMatches(list, n, 0);
     printf("\nLast 5 matches:\n");
-    for (int i = 0; i < n && i < 5; i++)
+    for (i = 0; i < n && i < 5; i++)
         printMatch(&list[i]);
 
     printf("\nFilter by date (DD/MM/YYYY), or press Enter to go back: ");
-    if (readLine(input, sizeof input) && input[0] != '\0') {
-        if (!makeDateKey(input, key, sizeof key)) {
-            printf("Invalid date.\n");
-        } else {
-            for (int i = 0; i < n; i++)
-                if (strncmp(list[i].when, key, 10) == 0) {
-                    printMatch(&list[i]);
-                    found = 1;
-                }
-            if (!found)
-                printf("No matches on this date.\n");
+    if (!readLine(input, sizeof input) || input[0] == '\0')
+        return;
+    if (!makeDateKey(input, key)) {
+        printf("Invalid date.\n");
+        return;
+    }
+    for (i = 0; i < n; i++)
+        if (strncmp(list[i].when, key, 10) == 0) {
+            printMatch(&list[i]);
+            found = 1;
         }
-    }
-    free(list);
+    if (!found)
+        printf("No matches on this date.\n");
 }
 
-static int findPlayer(const Player *list, int n, const char *name)
+/* Adds one finished match to a player's totals */
+static void updatePlayer(Profile list[], int *n, const char name[],
+                          int age, int score, int otherScore)
 {
-    for (int i = 0; i < n; i++)
-        if (sameName(list[i].first, name))
-            return i;
-    return -1;
-}
+    int i = findPlayer(list, *n, name);
 
-static int updatePlayer(Player **list, int *n, const char *name, int age,
-                        int score, int result)
-{
-    int i = findPlayer(*list, *n, name);
-    Player *p;
-
-    if (i < 0) {
-        Player *tmp = realloc(*list, (*n + 1) * sizeof **list);
-        if (tmp == NULL)
-            return 0;
-        *list = tmp;
-        i = (*n)++;
-    Player empty = {0};
-    tmp[i] = empty;
-        snprintf(tmp[i].first, NAME_LEN, "%s", name);
-    }
-    p = &(*list)[i];
-    p->age = age;
-    p->matches++;
-    p->wins += result > 0;
-    p->losses += result < 0;
-    p->draws += result == 0;
-    if (score > p->highest)
-        p->highest = score;
-    return 1;
-}
-
-static int savePlayers(const Player *list, int n)
-{
-    FILE *f = fopen("players.txt", "w");
-    if (f == NULL)
-        return 0;
-    for (int i = 0; i < n; i++)
-        fprintf(f, "%s|%s|%s|%d|%d|%d|%d|%d|%d\n", list[i].first, list[i].middle, list[i].last, list[i].age,
-                list[i].matches, list[i].wins, list[i].losses, list[i].draws,
-                list[i].highest);
-    return fclose(f) == 0;
-}
-
-static int appendMatch(const Match *m)
-{
-    FILE *f = fopen("match_history.txt", "a");
-    if (f == NULL)
-        return 0;
-    fprintf(f, "%d|%s|%s|%s|%d|%s|%d|%d\n", m->id, m->when, m->mode, m->p1,
-            m->score1, m->p2, m->score2, m->outcome);
-    return fclose(f) == 0;
-}
-
-int recordMatch(int id, const char *mode, const char *p1, int age1, int score1,
-                const char *p2, int age2, int score2)
-{
-    Match m = {0};
-    Player *list;
-    time_t now = time(NULL);
-    int n, ok, result = (score1 > score2) - (score1 < score2);
-
-    m.id = id;
-    m.score1 = score1;
-    m.score2 = score2;
-    m.outcome = result > 0 ? 1 : result < 0 ? 2 : 0;
-    strftime(m.when, sizeof m.when, "%Y-%m-%d %H:%M:%S", localtime(&now));
-    snprintf(m.mode, sizeof m.mode, "%s", mode);
-    snprintf(m.p1, sizeof m.p1, "%s", p1);
-    snprintf(m.p2, sizeof m.p2, "%s", p2);
-
-    list = loadPlayers(&n);
-    ok = updatePlayer(&list, &n, m.p1, age1, score1, result)
-         && updatePlayer(&list, &n, m.p2, age2, score2, -result)
-         && appendMatch(&m)
-         && savePlayers(list, n);
-    free(list);
-    return ok;
-}
-
-void queriesMenu(void)
-{
-    char choice[8];
-
-    for (;;) {
-        printf("\n1) Leaderboard\n2) Search player\n3) Highest score\n"
-               "4) Recent matches\n0) Back\nChoice: ");
-        if (!readLine(choice, sizeof choice) || strcmp(choice, "0") == 0)
+    if (i == -1) {
+        Profile empty = {0};
+        if (*n == MAX_PLAYERS) {
+            printf("Player list is full.\n");
             return;
-        if (strcmp(choice, "1") == 0)
-            showLeaderboard();
-        else if (strcmp(choice, "2") == 0)
-            searchPlayer();
-        else if (strcmp(choice, "3") == 0)
-            showHighestScore();
-        else if (strcmp(choice, "4") == 0)
-            showRecentMatches();
-        else
-            printf("Invalid choice.\n");
+        }
+        i = *n;
+        list[i] = empty;
+        strcpy(list[i].name, name);
+        (*n)++;
     }
+    list[i].age = age;
+    list[i].matches++;
+    if (score > otherScore)
+        list[i].wins++;
+    else if (score < otherScore)
+        list[i].losses++;
+    else
+        list[i].draws++;
+    if (score > list[i].highest)
+        list[i].highest = score;
 }
-*/
+
+static void savePlayers(const Profile list[], int n)
+{
+    int i;
+    FILE *file = fopen("players.txt", "w");
+
+    if (file == NULL) {
+        printf("Could not save players.txt.\n");
+        return;
+    }
+    for (i = 0; i < n; i++)
+        fprintf(file, "%s|%d|%d|%d|%d|%d|%d\n", list[i].name, list[i].age,
+                list[i].matches, list[i].wins, list[i].losses,
+                list[i].draws, list[i].highest);
+    fclose(file);
+}
+
+static void appendMatch(const Result *m)
+{
+    FILE *file = fopen("match_history.txt", "a");
+
+    if (file == NULL) {
+        printf("Could not save match_history.txt.\n");
+        return;
+    }
+    fprintf(file, "%d|%s|%s|%s|%d|%s|%d\n", m->id, m->when, m->mode,
+            m->p1, m->score1, m->p2, m->score2);
+    fclose(file);
+}

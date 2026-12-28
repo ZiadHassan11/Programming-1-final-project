@@ -11,5 +11,5 @@ void makeMove(Game *g, int column);
 int undoMove(Game *g);
 int redoMove(Game *g);
 int computerColumn(Game *g);
-
+void recordMatch(const Game *g);
 #endif

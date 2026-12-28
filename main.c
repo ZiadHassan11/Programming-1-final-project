@@ -36,7 +36,7 @@ int main(void)
                 playGame(&game); // Load Game
                 break;
             case 4:
-                //recordsMenu(); // View Leaderboards
+                queriesMenu();
                 break;
             case 5:
                 showHowToPlay();
