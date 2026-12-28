@@ -7,11 +7,6 @@
 #define GREEN "\033[32m"
 #define RESET "\033[0m"
 
-void updateScores(Game *g){
-    g->players[0].score = scoreForPiece(g->board, 'X');
-    g->players[1].score = scoreForPiece(g->board, 'O');
-}
-
 int undoMove(Game *g){
     if(g->undoCount == 0){
         printf("Nothing to undo.\n");
@@ -53,33 +48,49 @@ int restartGame(Game *g){
     g->players[1].score = 0;
     return 1;
 }
-void playGame(Game *g){
-    initializeBoard(g->board);
-    g->undoCount = 0;
+void makeMove(Game *g, int column){
+    char piece = (g->turn == 1) ? 'X' : 'O';
+    int oldScore = g->players[g->turn - 1].score;
+
+    dropPiece(g->board, column, piece);
+
+    int row = 0;
+    while(g->board[row][column - 1] == ' ') row++;
+
+    Move m;
+    m.row = row;
+    m.col = column - 1;
+    m.player = g->turn;
+    m.oldScore = oldScore;
+    g->undo[g->undoCount] = m;
+    g->undoCount++;
     g->redoCount = 0;
-    int currentPlayer = 0;
-    g->players[0].score = 0;
-    g->players[1].score = 0;
+
+    updateScores(g);
+    if(g->turn == 1) g->turn = 2;
+    else g->turn = 1;
+}
+void playGame(Game *g){
+    restartGame(g);
     while(!isBoardFull(g->board)){
-        g->turn = currentPlayer + 1;
         printHUD(g);
         printBoard(g->board);
-        char piece = (currentPlayer == 0) ? 'X' : 'O';
-        int move = readMove(GREEN "\t\t\t[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" RESET);
-        if(move == 'U'||move == 'u'){ undoMove(g);    continue; }
-        if(move == 'R'||move == 'r'){ redoMove(g);    continue; }
-        if(move == 'N'||move == 'n'){ restartGame(g); continue; }
-        if(move == 'Q'||move == 'q'){ return; }       // leaves playGame, back to the menu
-        // 'S' (save) goes here 
+        int move = readMove(GREEN "\t\t\t[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" RESET "\t\t\tYour choice: ");
+        if(move == 'U'){ undoMove(g);    continue; }
+        if(move == 'R'){ redoMove(g);    continue; }
+        if(move == 'N'){ restartGame(g); continue; }
+        if(move == 'Q'){ return; }
+        if(move == 'S'){
+            printf("Save is not available yet.\n");
+            continue;
+        }
 
         int column = move;
         if(isColumnFull(g->board, column)){
             printf("Column %d is full. Try another.\n", column);
             continue;
         }
-        dropPiece(g->board, column, piece);
-        updateScores(g);
-        currentPlayer = 1 - currentPlayer;
+        makeMove(g, column);
     }
     printHUD(g);
     printBoard(g->board);
