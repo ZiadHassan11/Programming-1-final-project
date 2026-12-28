@@ -27,26 +27,6 @@ void ShowMainMenu() {
     printf(BLUE "[5]" RESET " How to Play\n" );
     printf(BLUE "[6]" RESET " Exit\n" );
 }
-void startNewGame(int vsComputer) {
-    Game game = {0};                 /* everything starts at 0 or empty */
-
-    game.id = 1;                     /* temporary until save.c is ready */
-    game.vsComputer = vsComputer;
-    game.turn = 1;                   /* Player 1 starts */
-    initializeBoard(game.board);
-
-    time_t now = time(NULL);         /* real start time */
-    strftime(game.startTime, sizeof game.startTime,
-             "%Y-%m-%d %H:%M:%S", localtime(&now));
-
-    ReadPlayer(&game.players[0], 1);
-    if (vsComputer)
-        strcpy(game.players[1].first, "Computer");
-    else
-        ReadPlayer(&game.players[1], 2);
-
-    playGame(&game);
-}
 void showHowToPlay() {
     printf("\n\nHow to Play:\n");
     printf("1.Players take turns to place their marks on the board.\n");

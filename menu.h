@@ -3,6 +3,5 @@
 
 #include "types.h"
 void ShowMainMenu();
-void startNewGame(int vsComputer);
 void showHowToPlay();
 #endif
