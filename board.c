@@ -84,6 +84,6 @@ void AnnounceWinner(const Game *g, int winner){
     if(winner == 0){
         printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
     }else{
-        printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
+        printf("\n\n\t\t\tGAME OVER! Player %d (%s %s %s) Wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
 }

@@ -71,7 +71,6 @@ void makeMove(Game *g, int column){
     else g->turn = 1;
 }
 void playGame(Game *g){
-    restartGame(g);
     while(!isBoardFull(g->board)){
         printHUD(g);
         printBoard(g->board);
