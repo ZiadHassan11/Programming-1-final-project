@@ -44,7 +44,7 @@ int loadSavedGame(Game *g)
         printf("No saved games found!\n");
         return 0;
     }
-    id = readIntInRange("Enter Game ID to load: ", 1000, 9999);
+    id = readIntInRange("Enter Game ID to load: ", 1000, 9999); /*read valid id from user*/
     if (isFinished(id)) {
         printf("Error: Game ID #%d has already finished and cannot be loaded.\n", id);
         return 0;
@@ -72,7 +72,7 @@ static void applyMove(Game *g, Move m)
     g->board[m.row][m.col] = m.player == 1 ? 'X' : 'O';
     g->players[m.player - 1].score += scoreForMove(g->board, m.row, m.col);
     g->undo[g->undoCount++] = m;
-    g->turn = m.player == 1 ? 2 : 1;
+    g->turn = m.player == 1 ? 2 : 1; /*give turn to other player*/
 }
 
 void makeMove(Game *g, int column)
@@ -126,7 +126,7 @@ int computerColumn(Game *g)
 {
     int column;
     do {
-        column = rand() % COLS + 1;
+        column = rand() % COLS + 1; /*random column to play*/
     } while (isColumnFull(g->board, column));
     return column;
 }
