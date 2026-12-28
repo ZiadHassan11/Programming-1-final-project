@@ -1,41 +1,20 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "save.h"
+#include "board.h"
 
-void makeFileName(int gameId, char fileName[])
+#define USED_IDS_FILE     "used_ids.txt"
+#define FINISHED_IDS_FILE "finished_ids.txt"
+
+static void makeFileName(int gameId, char fileName[])
 {
     sprintf(fileName, "game_%d.txt", gameId);
 }
 
-/* Every piece must be valid and have no empty cell under it */
-int isBoardValid(const char board[ROWS][COLS])
-{
-    int r, c;
-    for (r = 0; r < ROWS; r++) {
-        for (c = 0; c < COLS; c++) {
-            if (board[r][c] != ' ' && board[r][c] != 'X' && board[r][c] != 'O')
-                return 0;
-            if (board[r][c] != ' ' && r < ROWS - 1 && board[r + 1][c] == ' ')
-                return 0;
-        }
-    }
-    return 1;
-}
-
-/* Pieces fall to the bottom, so checking the bottom row is enough */
-int isBoardEmpty(const char board[ROWS][COLS])
-{
-    int c;
-    for (c = 0; c < COLS; c++) {
-        if (board[ROWS - 1][c] != ' ')
-            return 0;
-    }
-    return 1;
-}
-
 /* Reads one line and removes the newline. Returns 0 at end of file */
-int readSaveLine(FILE *file, char line[])
+static int readSaveLine(FILE *file, char line[])
 {
     int i = 0;
     if (fgets(line, LINE_LEN, file) == NULL)
@@ -47,7 +26,7 @@ int readSaveLine(FILE *file, char line[])
 }
 
 /* Reads a line such as "TURN: 1" */
-int readNumber(FILE *file, const char label[], int *value)
+static int readNumber(FILE *file, const char label[], int *value)
 {
     char line[LINE_LEN], word[20], extra;
     if (!readSaveLine(file, line))
@@ -58,7 +37,7 @@ int readNumber(FILE *file, const char label[], int *value)
 }
 
 /* Reads a name line: first word = first name, last word = last name */
-int readName(FILE *file, const char label[], Player *player)
+static int readSavedName(FILE *file, const char label[], Player *player)
 {
     char line[LINE_LEN];
     char *word, *next;
@@ -95,9 +74,9 @@ int readName(FILE *file, const char label[], Player *player)
     return 1;
 }
 
-int readBoard(FILE *file, char board[ROWS][COLS])
+static int readBoard(FILE *file, char board[ROWS][COLS])
 {
-    char line[LINE_LEN], cell[7], extra;
+    char line[LINE_LEN], cell[COLS], extra;
     int r, c;
 
     if (!readSaveLine(file, line) || strcmp(line, "BOARD:") != 0)
@@ -120,8 +99,21 @@ int readBoard(FILE *file, char board[ROWS][COLS])
     return isBoardValid(board);
 }
 
+/* X moves first, so the piece counts must agree with whose turn it is */
+static int turnMatchesBoard(const Game *game)
+{
+    int r, c, difference = 0;
+    for (r = 0; r < ROWS; r++) {
+        for (c = 0; c < COLS; c++) {
+            if (game->board[r][c] == 'X') difference++;
+            if (game->board[r][c] == 'O') difference--;
+        }
+    }
+    return difference == game->turn - 1;
+}
+
 /* Fills game from the file. Returns 0 if anything is wrong */
-int readGame(FILE *file, int gameId, Game *game)
+static int readGame(FILE *file, int gameId, Game *game)
 {
     char line[LINE_LEN], date[11], clock[9], mode[4], extra;
     int savedId, i;
@@ -150,7 +142,7 @@ int readGame(FILE *file, int gameId, Game *game)
         return 0;
 
     for (i = 0; i < 2; i++) {
-        if (!readName(file, i == 0 ? "PLAYER1_NAME:" : "PLAYER2_NAME:", &game->players[i]))
+        if (!readSavedName(file, i == 0 ? "PLAYER1_NAME:" : "PLAYER2_NAME:", &game->players[i]))
             return 0;
         if (!readNumber(file, i == 0 ? "PLAYER1_AGE:" : "PLAYER2_AGE:", &game->players[i].age))
             return 0;
@@ -160,12 +152,13 @@ int readGame(FILE *file, int gameId, Game *game)
             return 0;
     }
 
-    if (!readBoard(file, game->board))
+    if (!readBoard(file, game->board) || isBoardFull(game->board) ||
+        !turnMatchesBoard(game))
         return 0;
     return fgets(line, LINE_LEN, file) == NULL; /* nothing extra allowed */
 }
 
-SaveStatus saveGame(const Game *game)
+SaveStatus saveGame(Game *game)
 {
     char fileName[32], timestamp[20];
     time_t now;
@@ -224,9 +217,7 @@ SaveStatus loadGame(int gameId, Game *game)
     if (!ok)
         return SAVE_CORRUPT;
 
-    loaded.undoCount = 0;
-    loaded.redoCount = 0;
-    *game = loaded; /* change the real game only if everything was valid */
+    *game = loaded; /* undo/redo start empty; changed only if all was valid */
     return SAVE_OK;
 }
 
@@ -246,10 +237,9 @@ int saveExists(int gameId)
 int hasSavedGames(void)
 {
     int id;
-    for (id = 1000; id <= 9999; id++) {
+    for (id = 1000; id <= 9999; id++)
         if (saveExists(id))
             return 1;
-    }
     return 0;
 }
 
@@ -262,4 +252,54 @@ SaveStatus deleteSave(int gameId)
     if (remove(fileName) != 0)
         return SAVE_IO_ERROR;
     return SAVE_OK;
+}
+
+static int isIdListed(const char *listName, int gameId)
+{
+    char line[LINE_LEN];
+    int found = 0;
+    FILE *file = fopen(listName, "r");
+
+    if (file == NULL)
+        return 0;
+    while (!found && readSaveLine(file, line))
+        found = atoi(line) == gameId;
+    fclose(file);
+    return found;
+}
+
+static void addId(const char *listName, int gameId)
+{
+    FILE *file = fopen(listName, "a");
+    if (file == NULL) {
+        printf("Warning: could not update %s.\n", listName);
+        return;
+    }
+    fprintf(file, "%d\n", gameId);
+    fclose(file);
+}
+
+/* Random start, then move forward until a free ID is found */
+int generateGameId(void)
+{
+    int start = rand() % 9000, i;
+
+    for (i = 0; i < 9000; i++) {
+        int id = 1000 + (start + i) % 9000;
+        if (!saveExists(id) && !isIdListed(USED_IDS_FILE, id)) {
+            addId(USED_IDS_FILE, id);
+            return id;
+        }
+    }
+    return 0;
+}
+
+void markFinished(int gameId)
+{
+    addId(FINISHED_IDS_FILE, gameId);
+}
+
+int isFinished(int gameId)
+{
+    return isIdListed(FINISHED_IDS_FILE, gameId);
 }
