@@ -35,27 +35,3 @@ int scoreForMove(char board[ROWS][COLS], int row, int col)
     }
     return total;
 }
-<<<<<<< HEAD
-void updateScores(Game *g){
-    g->players[0].score = scoreForPiece(g->board, 'X');
-    g->players[1].score = scoreForPiece(g->board, 'O');
-}
-/*int computerColumn(const Game *g){
-    int bestScore = -1;
-    int bestColumn = -1;
-    for(int col=0; col<COLS; col++){
-        if(isValidColumn(g, col)){
-            Game tempGame = *g;
-            dropPiece(tempGame.board, col+1, 'O');
-            updateScores(&tempGame);
-            int score = tempGame.players[1].score;
-            if(score > bestScore){
-                bestScore = score;
-                bestColumn = col;
-            }
-        }
-    }
-    return bestColumn;
-}*/
-=======
->>>>>>> 14025be5a97b20cbc5672d2f66c683dc781589d5
