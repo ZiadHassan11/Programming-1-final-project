@@ -52,10 +52,21 @@ void queriesMenu(void)
         printf("\n1) Leaderboard\n2) Search player\n3) Highest score\n"
                "4) Recent matches\n0) Back\n");
         choice = readIntInRange("Choice: ", 0, 4);
-        if (choice == 0) return;
-        if (choice == 1) showLeaderboard();
-        if (choice == 2) searchPlayer();
-        if (choice == 3) showHighestScore();
-        if (choice == 4) showRecentMatches();
+        switch(choice) {
+            case 0:
+                return;
+            case 1:
+                showLeaderboard();
+                break;
+            case 2:
+                searchPlayer();
+                break;
+            case 3:
+                showHighestScore();
+                break;
+            case 4:
+                showRecentMatches();
+                break; 
+        }
     }
 }

@@ -59,14 +59,14 @@ int dropPiece(char board[ROWS][COLS], int column, char piece)
     return 0;
 }
 
-int isColumnFull(char board[ROWS][COLS], int column)
+int isColumnFull(char board[ROWS][COLS], int column) /*checks only highest cell in column*/
 {
     if (column < 1 || column > COLS)
         return 1;
     return board[0][column - 1] != ' ';
 }
 
-int isBoardFull(char board[ROWS][COLS])
+int isBoardFull(char board[ROWS][COLS])  /*checks only highest row*/
 {
     int c;
     for (c = 0; c < COLS; c++)
@@ -75,7 +75,7 @@ int isBoardFull(char board[ROWS][COLS])
     return 1;
 }
 
-int isBoardEmpty(char board[ROWS][COLS])
+int isBoardEmpty(char board[ROWS][COLS]) /*checks only lowest row*/
 {
     int c;
     for (c = 0; c < COLS; c++)

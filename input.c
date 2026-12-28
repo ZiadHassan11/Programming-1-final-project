@@ -16,13 +16,13 @@ int readLine(char *buffer, int size){
     }
     return 1;
 }
-static void inputClosed(void)
+static void inputClosed(void)   /*for invalid (NULL) input*/
 {
     printf("\nInput closed. Exiting program.\n");
     exit(0);
 }
 
-static int isValidName(const char *name, int allowSpaces)
+static int isValidName(const char *name, int allowSpaces)  
 {
     int i, letters = 0;
     for (i = 0; name[i] != '\0'; i++) {
@@ -35,7 +35,7 @@ static int isValidName(const char *name, int allowSpaces)
 }
 void readName(const char *prompt, char *buffer, int size, int allowSpaces)
 {
-    char line[100]; /* bigger than a name, so long input is detected */
+    char line[100]; 
     while (1) {
         printf("%s", prompt);
         if (!readLine(line, sizeof line))
@@ -56,7 +56,7 @@ void readName(const char *prompt, char *buffer, int size, int allowSpaces)
 int readAge(void){
     return readIntInRange("Enter age: ", 1, 100);
 }
-int readMove(const char *prompt)
+int readMove(const char *prompt) /*reads a move to be (1-7) or one of letters*/
 {
     char buf[100];
     while (1) {
@@ -82,7 +82,7 @@ void ReadPlayer(Player *p, int number)
     p->age = readAge();
     p->score = 0;
 }
-int readIntInRange(const char *prompt, int min, int max)
+int readIntInRange(const char *prompt, int min, int max)  /*for any integer reading validation*/
 {
     char buf[100];
     while (1) {
