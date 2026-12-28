@@ -1,18 +1,16 @@
 #include <stdio.h>
 #include "board.h"
-#include "score.h"
-#include "input.h"
 
 #define RED    "\033[31m"
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
-#define WHITE "\033[37m"
+#define WHITE  "\033[37m"
 #define YELLOW "\033[33m"
-#define GREEN "\033[32m"
+
 #ifdef _WIN32
 #include <windows.h>
-
 #endif
+
 void enableColors(void)
 {
 #ifdef _WIN32
@@ -24,63 +22,119 @@ void enableColors(void)
 #endif
 }
 
-void initializeBoard(char board[6][7]){
-    for(int i=0; i<6; i++){
-        for(int j=0; j<7; j++){
-            board[i][j]=' ';
-        }
-    }
+void initializeBoard(char board[ROWS][COLS])
+{
+    int r, c;
+    for (r = 0; r < ROWS; r++)
+        for (c = 0; c < COLS; c++)
+            board[r][c] = ' ';
 }
-void printBoard(char board[6][7]){
+
+void printBoard(char board[ROWS][COLS])
+{
+    int r, c;
     printf("\n\n");
     printf("\t\t\t  1   2   3   4   5   6   7\n");
     printf(RED "\t\t\t+---+---+---+---+---+---+---+\n");
-    for(int i=0; i<6; i++){
+    for (r = 0; r < ROWS; r++) {
         printf("\t\t\t");
-        for(int j=0; j<7; j++){  
-            printf(RED "|" WHITE " %c " RESET, board[i][j]);
-        }
+        for (c = 0; c < COLS; c++)
+            printf(RED "|" WHITE " %c " RESET, board[r][c]);
         printf(RED "|\n");
         printf("\t\t\t+---+---+---+---+---+---+---+\n" RESET);
     }
 }
-int dropPiece(char board[6][7], int column, char piece){
-    if(column<1 || column>7) return 0;
-    int col = column-1;
-    for(int i=5; i>=0; i--){
-        if( board[i][col] == ' '){
-        board[i][col] = piece;
-        return 1;
+
+int dropPiece(char board[ROWS][COLS], int column, char piece)
+{
+    int r;
+    if (column < 1 || column > COLS)
+        return 0;
+    for (r = ROWS - 1; r >= 0; r--) {
+        if (board[r][column - 1] == ' ') {
+            board[r][column - 1] = piece;
+            return 1;
         }
     }
     return 0;
 }
-int isColumnFull(char board[6][7], int column){
-    if(column<1 || column>7) return 1;
-    int col = column-1;
-    return board[0][col] != ' ';
+
+int isColumnFull(char board[ROWS][COLS], int column)
+{
+    if (column < 1 || column > COLS)
+        return 1;
+    return board[0][column - 1] != ' ';
 }
-int isBoardFull(char board[6][7]){
-    for(int j=0; j<7; j++){
-        if(board[0][j] == ' ') return 0;
+
+int isBoardFull(char board[ROWS][COLS])
+{
+    int c;
+    for (c = 0; c < COLS; c++)
+        if (board[0][c] == ' ')
+            return 0;
+    return 1;
+}
+
+int isBoardEmpty(char board[ROWS][COLS])
+{
+    int c;
+    for (c = 0; c < COLS; c++)
+        if (board[ROWS - 1][c] != ' ')
+            return 0;
+    return 1;
+}
+
+int isBoardValid(char board[ROWS][COLS])
+{
+    int r, c;
+    for (r = 0; r < ROWS; r++) {
+        for (c = 0; c < COLS; c++) {
+            if (board[r][c] != ' ' && board[r][c] != 'X' && board[r][c] != 'O')
+                return 0;
+            if (board[r][c] != ' ' && r < ROWS - 1 && board[r + 1][c] == ' ')
+                return 0;
+        }
     }
     return 1;
 }
-int isValidColumn(const Game *g, int column){
-    return column >= 0 && column < COLS && g->board[0][column] == ' ';
-}
-void printHUD(const Game *g){
-    printf("\n\n");
-    printf(BLUE "\t\t\tPlayer 1 (X): %s %s %s | (Age: %d) | Score: %d\n", g->players[0].first, g->players[0].middle, g->players[0].last, g->players[0].age, g->players[0].score);
-    printf("\t\t\tPlayer 2 (O): %s %s %s | (Age: %d) | Score: %d\n" RESET, g->players[1].first, g->players[1].middle, g->players[1].last, g->players[1].age, g->players[1].score);
-    printf("\t\t\tGame ID: %d | Vs Computer: %s | Turn: Player %d | Start Time: %s\n", g->id, g->vsComputer ? "Yes" : "No", g->turn, g->startTime);
-    printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET, g->players[g->turn - 1].first, g->players[g->turn - 1].middle, g->players[g->turn - 1].last, (g->turn == 1) ? 'X' : 'O');
-}
-void AnnounceWinner(const Game *g, int winner){
-    if(winner == 0){
-        printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
-    }else{
-        printf("\n\n\t\t\tGAME OVER! Player %d (%s %s %s) Wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
+
+static void printPlayer(const Player *p, int number, char piece, int isComputer)
+{
+    if (isComputer) {
+        printf(BLUE "\t\t\tPlayer %d (%c): Computer | Score: %d\n" RESET,
+               number, piece, p->score);
+        return;
     }
-printf("\t\t\tFinal score: %d - %d\n", g->players[0].score, g->players[1].score);
+    printf(BLUE "\t\t\tPlayer %d (%c): %s %s %s (Age: %d) | Score: %d\n" RESET,
+           number, piece, p->first, p->middle, p->last, p->age, p->score);
+}
+
+void printHUD(const Game *g)
+{
+    const Player *current = &g->players[g->turn - 1];
+
+    printf("\n\n\t\t\tCONNECT 4 | Game ID: #%d | Mode: %s\n",
+           g->id, g->vsComputer ? "PvC" : "PvP");
+    printPlayer(&g->players[0], 1, 'X', 0);
+    printPlayer(&g->players[1], 2, 'O', g->vsComputer);
+    if (g->vsComputer && g->turn == 2)
+        printf(YELLOW "\t\t\tCurrent Turn: Computer [O]" RESET);
+    else
+        printf(YELLOW "\t\t\tCurrent Turn: %s %s %s [%c]" RESET,
+               current->first, current->middle, current->last,
+               g->turn == 1 ? 'X' : 'O');
+}
+
+void AnnounceWinner(const Game *g, int winner)
+{
+    if (winner == 0) {
+        printf("\n\n\t\t\tGAME OVER! It's a Draw!\n");
+    } else if (g->vsComputer && winner == 2) {
+        printf("\n\n\t\t\tGAME OVER! Player 2 (Computer) Wins!\n");
+    } else {
+        const Player *p = &g->players[winner - 1];
+        printf("\n\n\t\t\tGAME OVER! Player %d (%s %s %s) Wins!\n",
+               winner, p->first, p->middle, p->last);
+    }
+    printf("\t\t\tFinal score: %d - %d\n", g->players[0].score, g->players[1].score);
 }
