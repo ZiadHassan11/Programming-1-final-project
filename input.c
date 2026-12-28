@@ -16,91 +16,95 @@ int readLine(char *buffer, int size){
     }
     return 1;
 }
-void readName(const char *prompt, char *buffer, int size){
-    while(1){
+static void inputClosed(void)
+{
+    printf("\nInput closed. Exiting program.\n");
+    exit(0);
+}
+
+static int isValidName(const char *name, int allowSpaces)
+{
+    int i, letters = 0;
+    for (i = 0; name[i] != '\0'; i++) {
+        if (isalpha(name[i]))
+            letters++;
+        else if (!(allowSpaces && name[i] == ' '))
+            return 0;
+    }
+    return letters > 0;
+}
+void readName(const char *prompt, char *buffer, int size, int allowSpaces)
+{
+    char line[100]; /* bigger than a name, so long input is detected */
+    while (1) {
         printf("%s", prompt);
-        if(!readLine(buffer, size)){
-            printf("\nInput closed. Exiting.\n");
-            exit(0);
-        }
-        int len = strlen(buffer);
-        if(len == 0 || len >= size){
-            printf("Invalid input. Please enter a name with less than %d characters.\n", size);
+        if (!readLine(line, sizeof line))
+            inputClosed();
+        if ((int)strlen(line) >= size) {
+            printf("Too long. Use less than %d characters.\n", size);
             continue;
         }
-        int valid = 1;
-        for(int i = 0; i < len; i++){
-            if(!isalpha(buffer[i]) && buffer[i] != ' '){
-                valid = 0;
-                break;
-            }
-        }
-        if(!valid){
-            printf("Invalid input. Please enter a name containing only letters and spaces.\n");
+        if (!isValidName(line, allowSpaces)) {
+            printf("Invalid name. Use letters only%s.\n",
+                   allowSpaces ? " (spaces allowed)" : " (no spaces)");
             continue;
         }
-        break;
+        strcpy(buffer, line);
+        return;
     }
 }
 int readAge(void){
     return readIntInRange("Enter age: ", 1, 100);
 }
-int readMove(const char *prompt){
+int readMove(const char *prompt)
+{
     char buf[100];
-    while(1){
+    while (1) {
         printf("%s", prompt);
-        if(!readLine(buf, sizeof buf)){
-            printf("\nInput closed. Exiting program.\n");
-            exit(0);
+        if (!readLine(buf, sizeof buf))
+            inputClosed();
+        if (strlen(buf) == 1) {
+            int ch = toupper(buf[0]);
+            if (ch >= '1' && ch <= '7')
+                return ch - '0';
+            if (ch == 'U' || ch == 'R' || ch == 'N' || ch == 'S' || ch == 'Q')
+                return ch;
         }
-        if(strlen(buf) != 1){
-            printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
-            continue;
-        }
-        char ch = toupper(buf[0]);
-        if(ch >= '1' && ch <= '7') return ch - '0';
-        if(ch == 'U' || ch == 'R' || ch == 'N' || ch == 'S' || ch == 'Q') return ch;
         printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
     }
 }
-void ReadPlayer(Player *p, int number){
-    printf("Enter first name for Player %d: ", number);
-    readName("", p->first, NAME_LEN);
-    printf("Enter middle name for Player %d: ", number);
-    readName("", p->middle, NAME_LEN);
-    printf("Enter last name for Player %d: ", number);
-    readName("", p->last, NAME_LEN);
+void ReadPlayer(Player *p, int number)
+{
+    printf("\nPlayer %d\n", number);
+    readName("First name: ", p->first, NAME_LEN, 0);
+    readName("Middle name: ", p->middle, NAME_LEN, 1);
+    readName("Last name: ", p->last, NAME_LEN, 0);
     p->age = readAge();
+    p->score = 0;
 }
-int readIntInRange(const char *prompt, int min, int max){
+int readIntInRange(const char *prompt, int min, int max)
+{
     char buf[100];
-    while(1){
+    while (1) {
+        int i, len, allDigits = 1;
+
         printf("%s", prompt);
-        if(!readLine(buf, sizeof buf)){
-            printf("\nInput closed. Exiting program.\n");
-            exit(0);
-        }
+        if (!readLine(buf, sizeof buf))
+            inputClosed();
 
-        int len = strlen(buf);
-        if(len == 0 || len > 9){
+        len = strlen(buf);
+        for (i = 0; i < len; i++)
+            if (!isdigit(buf[i]))
+                allDigits = 0;
+
+        if (len == 0 || len > 9 || !allDigits) {
             printf("Invalid input. Enter a number from %d to %d.\n", min, max);
             continue;
         }
-
-        int allDigits = 1;
-        for(int i = 0; i < len; i++){
-            if(!isdigit(buf[i])) allDigits = 0;
-        }
-        if(!allDigits){
-            printf("Invalid input. Enter a number from %d to %d.\n", min, max);
-            continue;
-        }
-
-        int value = atoi(buf);
-        if(value < min || value > max){
+        if (atoi(buf) < min || atoi(buf) > max) {
             printf("Out of range. Enter a number from %d to %d.\n", min, max);
             continue;
         }
-        return value;
+        return atoi(buf);
     }
 }

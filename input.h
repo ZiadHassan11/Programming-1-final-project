@@ -3,7 +3,7 @@
 #include "types.h"
 
 int readLine(char *buffer, int size);
-void readName(const char *prompt, char *buffer, int size);
+void readName(const char *prompt, char *buffer, int size, int allowSpaces);
 int readAge(void);
 int readMove(const char *prompt);
 void ReadPlayer(Player *p, int number);
