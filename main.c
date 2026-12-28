@@ -1,4 +1,3 @@
-/* Temporary menu for testing. Replace with your full main menu. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -17,23 +16,23 @@ int main(void)
     int choice;
 
     enableColors();
-    srand((unsigned)time(NULL)); /* needed for Game IDs and the computer */
+    srand((unsigned)time(NULL));
 
     while (1) {
         ShowMainMenu();
         choice = readIntInRange(YELLOW "Please select an option[1-6]: "RESET, 1, 6);
         switch (choice) {
             case 1:
-                newGame(&game, 0); // Player vs Player  
-                playGame(&game); // Player vs Player
+                newGame(&game, 0); /*PvP*/
+                playGame(&game); 
                 break;
             case 2:
-                newGame(&game, 1); // Player vs Computer
-                playGame(&game); // Player vs Computer
+                newGame(&game, 1); /*PvC*/
+                playGame(&game); 
                 break;
             case 3:
                if (loadSavedGame(&game))
-                playGame(&game); // Load Game
+                playGame(&game);
                 break;
             case 4:
                 queriesMenu();
