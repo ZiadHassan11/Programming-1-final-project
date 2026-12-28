@@ -7,19 +7,6 @@
 #define GREEN "\033[32m"
 #define RESET "\033[0m"
 
-
-/* Paste these into board.c (below scoreForPiece) and add the prototypes
-   to board.h:
-       void updateScores(Game *g);
-       int undoMove(Game *g);
-       int redoMove(Game *g);
-       int restartGame(Game *g);
-   Conventions used everywhere:
-       turn / player are 1 or 2   (1 = X, 2 = O)
-       a Move stores row, col (col is 0-6), player (1 or 2), oldScore */
-#include <stdio.h>
-#include "board.h"
-
 void updateScores(Game *g){
     g->players[0].score = scoreForPiece(g->board, 'X');
     g->players[1].score = scoreForPiece(g->board, 'O');
