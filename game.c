@@ -4,6 +4,8 @@
 #include "score.h"
 #include "input.h"
 #include "game.h"
+#define GREEN "\033[32m"
+#define RESET "\033[0m"
 
 
 int undoMove(Game *g){
@@ -51,7 +53,14 @@ void playGame(Game *g){
         printHUD(g);
         printBoard(g->board);
         char piece = (currentPlayer == 0) ? 'X' : 'O';
-        int column = readIntInRange("Enter column (1-7): ", 1, 7);
+        int move = readMove(GREEN "\t\t\t[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" RESET);
+        if(move == 'U'||move == 'u'){ undoMove(g);    continue; }
+        if(move == 'R'||move == 'r'){ redoMove(g);    continue; }
+        if(move == 'N'||move == 'n'){ restartGame(g); continue; }
+        if(move == 'Q'||move == 'q'){ return; }       // leaves playGame, back to the menu
+        // 'S' (save) goes here 
+
+        int column = move;
         if(isColumnFull(g->board, column)){
             printf("Column %d is full. Try another.\n", column);
             continue;
@@ -59,6 +68,7 @@ void playGame(Game *g){
         dropPiece(g->board, column, piece);
         updateScores(g);
         currentPlayer = 1 - currentPlayer;
+        readCommand(g);
     }
     printHUD(g);
     printBoard(g->board);

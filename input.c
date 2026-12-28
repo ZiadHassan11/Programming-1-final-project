@@ -45,15 +45,23 @@ void readName(const char *prompt, char *buffer, int size){
 int readAge(void){
     return readIntInRange("Enter age: ", 1, 100);
 }
-void readCommand(Game *g){
+int readMove(const char *prompt){
     char buf[100];
-    if(!readLine(buf, sizeof buf)){
-        return;
+    while(1){
+        printf("%s", prompt);
+        if(!readLine(buf, sizeof buf)){
+            printf("\nInput closed. Exiting program.\n");
+            exit(0);
+        }
+        if(strlen(buf) != 1){
+            printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
+            continue;
+        }
+        char ch = toupper(buf[0]);
+        if(ch >= '1' && ch <= '7') return ch - '0';
+        if(ch == 'U' || ch == 'R' || ch == 'N' || ch == 'S' || ch == 'Q') return ch;
+        printf("Invalid input. Enter a column (1-7) or U, R, N, S, Q.\n");
     }
-    if(buf[0] == 'u') undoMove(g);
-    if(buf[0] == 'r') redoMove(g);
-    if(buf[0] == 'n') restartGame(g);
-    if(buf[0] == 'q') /*go back to menu*/;
 }
 void ReadPlayer(Player *p, int number){
     printf("Enter first name for Player %d: ", number);
