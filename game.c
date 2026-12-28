@@ -68,7 +68,6 @@ void playGame(Game *g){
         dropPiece(g->board, column, piece);
         updateScores(g);
         currentPlayer = 1 - currentPlayer;
-        readCommand(g);
     }
     printHUD(g);
     printBoard(g->board);
