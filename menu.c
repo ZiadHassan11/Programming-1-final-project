@@ -46,8 +46,8 @@ void showHowToPlay() {
     printf("1.Players take turns to place their marks on the board.\n");
     printf("2.The game ends when the board is full(not as a usual connect4 game).\n");
     printf("3.The points are calculated based on the following rules:\n");
-    printf("4 in a row, column, or diagonal: 100 points\n");
-    printf("5 in a row, column, or diagonal: 150 points\n");
+    printf("\t4 in a row, column, or diagonal: 100 points\n");
+    printf("\t5 in a row, column, or diagonal: 150 points\n");
     printf("6 in a row, column, or diagonal: 200 points\n");
     printf("4. The player with the highest score at the end of the game wins if the score of both players is tied the game ends in a draw.\n");
     while (1) {
