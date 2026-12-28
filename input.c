@@ -1,12 +1,12 @@
 #include <stdio.h>
-#include <math.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include "input.h"
 
 int readLine(char *buffer, int size){
-    if( fgets(buffer,size,stdin) == NULL ) return 0;
+    if( fgets(buffer,size,stdin) == NULL ) 
+    return 0;
     if( strlen(buffer) > 0 && buffer[strlen(buffer)-1] == '\n' ){
         buffer[strlen(buffer)-1] = '\0';
     }else {

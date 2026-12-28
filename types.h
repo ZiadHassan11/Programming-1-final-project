@@ -3,7 +3,7 @@
 
 #define ROWS 6
 #define COLS 7
-#define NAME_LEN 30
+#define NAME_LEN 160
 #define LINE_LEN 512
 
 typedef struct {

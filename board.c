@@ -1,8 +1,4 @@
 #include <stdio.h>
-#include <math.h>
-#include <string.h>
-#include <ctype.h>
-#include <stdlib.h>
 #include "board.h"
 #include "score.h"
 #include "input.h"
@@ -85,4 +81,5 @@ void AnnounceWinner(const Game *g, int winner){
     }else{
         printf("\n\n\t\t\tPlayer %d (%s %s %s) wins!\n", winner, g->players[winner-1].first, g->players[winner-1].middle, g->players[winner-1].last);
     }
+printf("\t\t\tFinal score: %d - %d\n", g->players[0].score, g->players[1].score);
 }

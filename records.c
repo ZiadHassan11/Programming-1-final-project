@@ -1,10 +1,7 @@
 #include <stdio.h>
-#include <math.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
-#include "board.h"
-#include "score.h"
 #include "input.h"
 #include "types.h"
 #include "records.h"
