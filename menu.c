@@ -11,9 +11,15 @@
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
 #define YELLOW "\033[33m"
+#define BRIGHT_CYAN "\033[96m"
 
 void ShowMainMenu() {
-    printf("Welcome to the Game!\n");
+    printf(YELLOW
+       "============================================================\n"
+       "              CONNECT 4 - TOURNAMENT EDITION\n"
+       "============================================================\n"
+       RESET);
+    printf(BRIGHT_CYAN"--- MAIN MENU ---\n"RESET);
     printf(BLUE "[1]" RESET " New game : Start PvP\n" );
     printf(BLUE "[2]" RESET " New game : Start PvC (vs Computer)\n" );
     printf(BLUE "[3]" RESET " Load Game (Enter Game ID)\n" );
@@ -48,8 +54,8 @@ void showHowToPlay() {
     printf("3.The points are calculated based on the following rules:\n");
     printf("\t4 in a row, column, or diagonal: 100 points\n");
     printf("\t5 in a row, column, or diagonal: 150 points\n");
-    printf("6 in a row, column, or diagonal: 200 points\n");
-    printf("4. The player with the highest score at the end of the game wins if the score of both players is tied the game ends in a draw.\n");
+    printf("\t6 in a row, column, or diagonal: 200 points\n");
+    printf("4. The player with the highest score at the end of the game wins if the score of both players is tied the game ends in a draw.\n\n");
     while (1) {
         char choice[8];
         printf(YELLOW "Press [0] to return to the main menu: " RESET "\n\n");
