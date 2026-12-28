@@ -271,7 +271,8 @@ static int updatePlayer(Player **list, int *n, const char *name, int age,
             return 0;
         *list = tmp;
         i = (*n)++;
-        memset(&tmp[i], 0, sizeof tmp[i]);
+    Player empty = {0};
+    tmp[i] = empty;
         snprintf(tmp[i].first, NAME_LEN, "%s", name);
     }
     p = &(*list)[i];

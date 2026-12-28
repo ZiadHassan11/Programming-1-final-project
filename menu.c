@@ -2,8 +2,10 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include "board.h"
 #include "input.h"
 #include "game.h"
+#include "menu.h"
 
 void ShowMainMenu() {
     printf("Welcome to the Game!\n");
@@ -15,20 +17,24 @@ void ShowMainMenu() {
     printf("6. Exit\n");
 }
 void startNewGame(int vsComputer) {
-    Game game;
-    game.id = 1; // Assign a unique ID for the game
+    Game game = {0};                 /* everything starts at 0 or empty */
+
+    game.id = 1;                     /* temporary until save.c is ready */
     game.vsComputer = vsComputer;
-    game.turn = 0; // Player 1 starts
-    memset(game.board, ' ', sizeof(game.board)); // Initialize the board with empty spaces
-    strcpy(game.startTime, "2024-06-01 12:00:00"); // Set the start time (example)
-    game.undoCount = 0;
-    game.redoCount = 0;
+    game.turn = 1;                   /* Player 1 starts */
+    initializeBoard(game.board);
 
-    // Initialize players
-    strcpy(game.players[0].first, "Player 1");
-    strcpy(game.players[1].first, vsComputer ? "Computer" : "Player 2");
+    time_t now = time(NULL);         /* real start time */
+    strftime(game.startTime, sizeof game.startTime,
+             "%Y-%m-%d %H:%M:%S", localtime(&now));
 
-    // Start the game loop (not implemented here)
+    ReadPlayer(&game.players[0], 1);
+    if (vsComputer)
+        strcpy(game.players[1].first, "Computer");
+    else
+        ReadPlayer(&game.players[1], 2);
+
+    playGame(&game);
 }
 void LoadSavedGame() {
     // Load game logic (not implemented here) 
@@ -36,7 +42,7 @@ void LoadSavedGame() {
 void showHowToPlay() {
     printf("How to Play:\n");
     printf("1. Players take turns to place their marks on the board.\n");
-    printf("2. The game ends when the board is full(not a as a usual connect4 game).\n");
+    printf("2. The game ends when the board is full(not as a usual connect4 game).\n");
     printf("3.The points are calculated based on the following rules:\n");
     printf("4 in a row, column, or diagonal: 100 points\n");
     printf("5 in a row, column, or diagonal: 150 points\n");
