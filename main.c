@@ -32,7 +32,7 @@ int main(void)
                 playGame(&game); // Player vs Computer
                 break;
             case 3:
-                loadSavedGame(&game);
+               if (loadSavedGame(&game))
                 playGame(&game); // Load Game
                 break;
             case 4:

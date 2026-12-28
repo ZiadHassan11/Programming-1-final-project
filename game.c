@@ -177,32 +177,8 @@ int playGame(Game *g)
     if (g->players[0].score > g->players[1].score) winner = 1;
     else if (g->players[1].score > g->players[0].score) winner = 2;
     AnnounceWinner(g, winner);
+    recordMatch(g);
     markFinished(g->id);
     deleteSave(g->id);
     return 1;
-}
-void recordMatch(const Game *g)
-{
-    Profile list[MAX_PLAYERS];
-    Result m = {0};
-    time_t now = time(NULL);
-    int n;
-
-    m.id = g->id;
-    m.score1 = g->players[0].score;
-    m.score2 = g->players[1].score;
-    strftime(m.when, sizeof m.when, "%Y-%m-%d %H:%M:%S", localtime(&now));
-    strcpy(m.mode, g->vsComputer ? "PvC" : "PvP");
-    makeFullName(&g->players[0], m.p1);
-    if (g->vsComputer)
-        strcpy(m.p2, "Computer");
-    else
-        makeFullName(&g->players[1], m.p2);
-
-    n = loadPlayers(list);
-    updatePlayer(list, &n, m.p1, g->players[0].age, m.score1, m.score2);
-    if (!g->vsComputer)      /* the computer has no profile */
-        updatePlayer(list, &n, m.p2, g->players[1].age, m.score2, m.score1);
-    savePlayers(list, n);
-    appendMatch(&m);
 }

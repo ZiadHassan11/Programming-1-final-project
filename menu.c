@@ -7,6 +7,8 @@
 #include "game.h"
 #include "menu.h"
 #include "time.h"
+#include "score.h"
+#include "records.h"
 
 #define BLUE   "\033[34m"
 #define RESET  "\033[0m"
